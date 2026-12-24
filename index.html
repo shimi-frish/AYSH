@@ -235,22 +235,30 @@ function filtered(q,category){return details.filter(d=>(!category||d.category===
 function renderTable(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr data-id="'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+esc(p.osm_place_type||'—')+'</td><td>'+((p.latitude&&p.longitude)?Number(p.latitude).toFixed(4)+', '+Number(p.longitude).toFixed(4):'—')+'</td><td><span class="pill">'+detailFor(p.id).length+'</span></td></tr>').join(''):'<tr><td colspan="5">לא נמצאו יישובים.</td></tr>';document.querySelectorAll('#settlementRows tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>{const p=settlements.find(x=>x.id===tr.dataset.id);if(p)openDetail(p)}))}
 const MAP_DEFAULT_CENTER=[32.1,35.25],MAP_DEFAULT_ZOOM=10;
 function mapMarkers(target,rows){
- if(!target||!window.L)return;
+ if(!target||!window.L)return 0;
  if(!target._loaded)target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- if(!target._settlementLayer)target._settlementLayer=L.layerGroup().addTo(target);
- target._settlementLayer.clearLayers();
+ if(target._settlementLayer){target.removeLayer(target._settlementLayer);target._settlementLayer=null}
+ const group=L.featureGroup();
+ target._settlementLayer=group;
  const bounds=[];
+ let count=0;
  (rows||[]).forEach(p=>{
   const lat=Number(p.latitude),lng=Number(p.longitude);
   if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
-  const marker=L.circleMarker([lat,lng],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.9,weight:1}).addTo(target._settlementLayer);
-  marker.bindTooltip(esc(p.name));
+  const marker=L.circleMarker([lat,lng],{
+   radius:10,color:'#ffffff',weight:2.5,opacity:1,
+   fillColor:'#075985',fillOpacity:1,interactive:true
+  }).addTo(group);
+  marker.bindTooltip(esc(p.name),{direction:'top',offset:[0,-8],opacity:1});
+  marker.bindPopup('<strong>'+esc(p.name)+'</strong><br>אוכלוסייה: '+(p.population_total==null?'לא צוינה':Number(p.population_total).toLocaleString('he-IL')));
   marker.on('click',()=>openDetail(p));
-  bounds.push([lat,lng]);
+  bounds.push([lat,lng]);count++;
  });
+ group.addTo(target);
  if(bounds.length===1)target.setView(bounds[0],13);
- else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:12});
+ else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[36,36],maxZoom:13});
  else target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+ return count;
 }
 function setupMap(id){
  const el=$(id);
@@ -352,8 +360,8 @@ async function loadData(){
  if(map){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    map.invalidateSize({pan:false});
-   mapMarkers(map,settlements);
-   if(map._baseLoaded&&!map._baseLoaded()&&$('mapStatus'))$('mapStatus').textContent='סמני היישובים נטענו ('+located+'), אך שכבת הרקע עדיין אינה זמינה.';
+   const markerCount=mapMarkers(map,settlements);
+   if($('mapStatus'))$('mapStatus').textContent='הוצגו '+markerCount.toLocaleString('he-IL')+' סמני יישובים על המפה.'+(map._baseLoaded&&!map._baseLoaded()?' שכבת הרקע עדיין אינה זמינה.':'');
   }));
  }
 }
@@ -364,7 +372,7 @@ $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEve
 $('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name||'').toLowerCase().includes(q));const located=rows.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';renderMapSettlementList(rows);if(map)mapMarkers(map,rows)});
 $('demoSearch').addEventListener('input',()=>renderCategory('demoContent',['demography','population','clans']));
 $('demoCategory').addEventListener('change',()=>{const cat=$('demoCategory').value;renderCategory('demoContent',cat?[cat]:['demography','population','clans'])});
-$('mapSettlementList').addEventListener('click',e=>{const btn=e.target.closest('[data-map-settlement]');if(!btn)return;const p=settlements.find(x=>x.id===btn.dataset.mapSettlement);if(p)openDetail(p)});
+$('mapSettlementList').addEventListener('click',e=>{const btn=e.target.closest('[data-map-settlement]');if(!btn)return;const p=settlements.find(x=>x.id===btn.dataset.mapSettlement);if(p){if(map&&p.latitude!=null&&p.longitude!=null)map.setView([Number(p.latitude),Number(p.longitude)],13);openDetail(p)}});
 $('closeDetail').addEventListener('click',()=>{$('detailModal').classList.remove('open');destroyProfileCharts()});$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal')){$('detailModal').classList.remove('open');destroyProfileCharts()}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='בודק פרטי התחברות...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה.'}else $('password').value=''});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
