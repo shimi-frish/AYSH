@@ -77,8 +77,35 @@ function demographicHtml(content){const rows=content?.breakdown||[];if(!rows.len
 function openDetail(p){const ds=detailFor(p.id);$('detailTitle').textContent=p.name;$('detailSub').textContent='אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL')+' · '+(p.osm_place_type||'סוג לא צוין');let html='<div class="detail-grid">'+renderField('name',p.name)+renderField('population_total',p.population_total)+renderField('osm_name',p.osm_name)+renderField('osm_id',p.osm_id)+renderField('longitude',p.longitude)+renderField('latitude',p.latitude)+'</div>';if(p.summary)html+='<h3>תקציר</h3><p>'+esc(p.summary)+'</p>';html+='<h3 style="margin-top:22px">מידע לפי תחומים</h3>';if(!ds.length)html+='<div class="empty">אין עדיין מידע מפורט ליישוב זה.</div>';else html+=ds.map(d=>'<div class="field" style="margin:9px 0"><b>'+esc(labels[d.category]||d.category)+' · '+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:8px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>').join('');$('detailBody').innerHTML=html;$('detailModal').classList.add('open')}
 function filtered(q,category){return details.filter(d=>(!category||d.category===category)&&(!q||(settlements.find(p=>p.id===d.settlement_id)?.name||'').includes(q)||String(d.title||'').includes(q)))}
 function renderTable(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr data-id="'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+esc(p.osm_place_type||'—')+'</td><td>'+((p.latitude&&p.longitude)?Number(p.latitude).toFixed(4)+', '+Number(p.longitude).toFixed(4):'—')+'</td><td><span class="pill">'+detailFor(p.id).length+'</span></td></tr>').join(''):'<tr><td colspan="5">לא נמצאו יישובים.</td></tr>';document.querySelectorAll('#settlementRows tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>{const p=settlements.find(x=>x.id===tr.dataset.id);if(p)openDetail(p)}))}
-function mapMarkers(target,rows){if(!target)return;if(!target._loaded)return;target.eachLayer(layer=>{if(layer instanceof L.CircleMarker)target.removeLayer(layer)});const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.8,weight:1}).addTo(target);m.bindTooltip(esc(p.name));m.on('click',()=>openDetail(p));bounds.push([p.latitude,p.longitude])});if(bounds.length)target.fitBounds(bounds,{padding:[20,20]});else target.setView([32.1,35.25],10)}
-function setupMap(id,small=false){if($(id)._map)return $(id)._map;const m=L.map(id);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(m);$(id)._map=m;return m}
+const MAP_DEFAULT_CENTER=[32.1,35.25],MAP_DEFAULT_ZOOM=10;
+function mapMarkers(target,rows){
+ if(!target||!window.L)return;
+ if(!target._loaded)target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+ target.eachLayer(layer=>{if(layer instanceof L.CircleMarker)target.removeLayer(layer)});
+ const bounds=[];
+ (rows||[]).forEach(p=>{
+  const lat=Number(p.latitude),lng=Number(p.longitude);
+  if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  const marker=L.circleMarker([lat,lng],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.85,weight:1}).addTo(target);
+  marker.bindTooltip(esc(p.name));
+  marker.on('click',()=>openDetail(p));
+  bounds.push([lat,lng]);
+ });
+ if(bounds.length===1)target.setView(bounds[0],13);
+ else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[24,24],maxZoom:12});
+ else target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+}
+function setupMap(id){
+ const el=$(id);
+ if(!el)return null;
+ if(el._map)return el._map;
+ if(!window.L){el.innerHTML='<div class="empty">רכיב המפה לא נטען. יש לרענן את הדף או לבדוק את החיבור לרשת.</div>';return null}
+ const m=L.map(el,{scrollWheelZoom:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(m);
+ el._map=m;
+ m.whenReady(()=>m.invalidateSize({pan:false}));
+ return m;
+}
 function renderCategory(containerId,category){const rows=details.filter(d=>category.includes(d.category));if(!rows.length){$(containerId).innerHTML='<div class="empty">אין כרגע נתונים בתחום זה במאגר.</div>';return}$(containerId).innerHTML=rows.map(d=>{const p=settlements.find(x=>x.id===d.settlement_id);return '<div class="field" style="margin-bottom:9px"><span>'+esc(p?.name||'יישוב לא מזוהה')+' · '+esc(labels[d.category]||d.category)+'</span><b>'+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:7px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>'}).join('')}
 async function loadData(){
 const [a,b,c]=await Promise.all([db.from('settlements').select('*').order('name'),db.from('settlement_data').select('*').order('created_at',{ascending:false}),db.from('data_sources').select('*').order('created_at',{ascending:false})]);
@@ -92,12 +119,14 @@ renderTable(settlements);
 $('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
 renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
 overviewMap=setupMap('overviewMap');mapMarkers(overviewMap,settlements);
+const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
+$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
 }
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');setTimeout(()=>{map.invalidateSize();mapMarkers(map,settlements)},80)}if(name==='overview'&&overviewMap)setTimeout(()=>overviewMap.invalidateSize(),80)}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');setTimeout(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}},120)}if(name==='overview'&&overviewMap)setTimeout(()=>overviewMap.invalidateSize({pan:false}),120)}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
 $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
-$('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();$('mapCount').textContent=settlements.filter(p=>p.name.toLowerCase().includes(q)).length+' יישובים';if(map)mapMarkers(map,settlements.filter(p=>p.name.toLowerCase().includes(q)))});
+$('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();const rows=settlements.filter(p=>p.name.toLowerCase().includes(q));const located=rows.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';if(map)mapMarkers(map,rows)});
 $('demoSearch').addEventListener('input',()=>renderCategory('demoContent',['demography','population','clans']));
 $('demoCategory').addEventListener('change',()=>{const cat=$('demoCategory').value;renderCategory('demoContent',cat?[cat]:['demography','population','clans'])});
 $('closeDetail').addEventListener('click',()=>$('detailModal').classList.remove('open'));$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))$('detailModal').classList.remove('open')});
