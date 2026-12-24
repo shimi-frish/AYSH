@@ -81,18 +81,19 @@ const MAP_DEFAULT_CENTER=[32.1,35.25],MAP_DEFAULT_ZOOM=10;
 function mapMarkers(target,rows){
  if(!target||!window.L)return;
  if(!target._loaded)target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- target.eachLayer(layer=>{if(layer instanceof L.CircleMarker)target.removeLayer(layer)});
+ if(!target._settlementLayer)target._settlementLayer=L.layerGroup().addTo(target);
+ target._settlementLayer.clearLayers();
  const bounds=[];
  (rows||[]).forEach(p=>{
   const lat=Number(p.latitude),lng=Number(p.longitude);
-  if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng))return;
-  const marker=L.circleMarker([lat,lng],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.85,weight:1}).addTo(target);
+  if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
+  const marker=L.circleMarker([lat,lng],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.9,weight:1}).addTo(target._settlementLayer);
   marker.bindTooltip(esc(p.name));
   marker.on('click',()=>openDetail(p));
   bounds.push([lat,lng]);
  });
  if(bounds.length===1)target.setView(bounds[0],13);
- else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[24,24],maxZoom:12});
+ else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:12});
  else target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
 }
 function setupMap(id){
@@ -100,10 +101,10 @@ function setupMap(id){
  if(!el)return null;
  if(el._map)return el._map;
  if(!window.L){el.innerHTML='<div class="empty">רכיב המפה לא נטען. יש לרענן את הדף או לבדוק את החיבור לרשת.</div>';return null}
- const m=L.map(el,{scrollWheelZoom:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(m);
+ const m=L.map(el,{scrollWheelZoom:true,preferCanvas:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19, crossOrigin:true}).addTo(m);
  el._map=m;
- m.whenReady(()=>m.invalidateSize({pan:false}));
+ m.whenReady(()=>requestAnimationFrame(()=>m.invalidateSize({pan:false})));
  return m;
 }
 function renderCategory(containerId,category){const rows=details.filter(d=>category.includes(d.category));if(!rows.length){$(containerId).innerHTML='<div class="empty">אין כרגע נתונים בתחום זה במאגר.</div>';return}$(containerId).innerHTML=rows.map(d=>{const p=settlements.find(x=>x.id===d.settlement_id);return '<div class="field" style="margin-bottom:9px"><span>'+esc(p?.name||'יישוב לא מזוהה')+' · '+esc(labels[d.category]||d.category)+'</span><b>'+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:7px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>'}).join('')}
@@ -122,7 +123,7 @@ overviewMap=setupMap('overviewMap');mapMarkers(overviewMap,settlements);
 const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
 $('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
 }
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');setTimeout(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}},120)}if(name==='overview'&&overviewMap)setTimeout(()=>overviewMap.invalidateSize({pan:false}),120)}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}))}if(name==='overview'&&overviewMap)requestAnimationFrame(()=>overviewMap.invalidateSize({pan:false}))}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
 $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
