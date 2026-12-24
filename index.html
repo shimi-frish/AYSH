@@ -37,6 +37,18 @@ table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;bo
 <p id="loginMessage" class="notice" aria-live="polite"></p>
 <p class="note">הכניסה מתבצעת באמצעות שם משתמש וסיסמה. אין הרשמה עצמית למערכת.</p>
 </section>
+<section class="panel login hidden" id="resetPanel">
+<h2>הגדרת סיסמה חדשה</h2>
+<p class="notice">קישור השחזור אומת. בחר סיסמה חדשה לחשבון AYSH.</p>
+<form id="resetForm">
+<label for="newPassword">סיסמה חדשה</label>
+<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="לפחות 8 תווים">
+<label for="confirmPassword">אימות סיסמה חדשה</label>
+<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="הקלד שוב את הסיסמה">
+<button id="resetBtn" type="submit">שמירת סיסמה חדשה</button>
+</form>
+<p id="resetMessage" class="notice" aria-live="polite"></p>
+</section>
 <section id="appPanel" class="hidden">
 <div class="cards">
 <div class="card">יישובים במאגר<div class="kpi" id="count">—</div></div>
@@ -57,8 +69,10 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let map=null, markers=[], settlements=[];
 const roleNames={admin:'מנהל מערכת',editor:'עורך',viewer:'צופה'};
-function showLogin(message='',kind='notice'){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('loginMessage').className=kind;$('loginMessage').textContent=message}
-function showApp(user,profile){$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=user.email;$('userRole').textContent=roleNames[profile.role]||profile.role;$('roleKpi').textContent=roleNames[profile.role]||profile.role}
+let recoveryMode = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+function showLogin(message='',kind='notice'){$('loginPanel').classList.remove('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('loginMessage').className=kind;$('loginMessage').textContent=message}
+function showReset(message='',kind='notice'){$('loginPanel').classList.add('hidden');$('resetPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('resetMessage').className=kind;$('resetMessage').textContent=message}
+function showApp(user,profile){$('loginPanel').classList.add('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=user.email;$('userRole').textContent=roleNames[profile.role]||profile.role;$('roleKpi').textContent=roleNames[profile.role]||profile.role}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderRows(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+escapeHtml(p.osm_place_type||'—')+'</td></tr>').join(''):'<tr><td colspan="3">אין עדיין נתונים להצגה.</td></tr>'}
 function renderMap(rows){if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map)}markers.forEach(m=>m.remove());markers=[];const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#315b86',fillColor:'#4f91c8',fillOpacity:.7,weight:1}).addTo(map);m.bindPopup('<b>'+escapeHtml(p.name)+'</b><br>אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL'));markers.push(m);bounds.push([p.latitude,p.longitude])});if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});else map.setView([31.5,35.1],7);setTimeout(()=>map.invalidateSize(),100)}
@@ -87,7 +101,34 @@ $('loginMessage').textContent='אירעה שגיאה בעת ניסיון ההת�
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
 $('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name).toLowerCase().includes(q));renderRows(rows);renderMap(rows)});
-db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>checkSession(session),0)});
-db.auth.getSession().then(({data})=>checkSession(data.session));
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showReset();return}
+if(recoveryMode && session){showReset();return}
+if(event==='INITIAL_SESSION' || event==='SIGNED_IN' || event==='SIGNED_OUT'){setTimeout(()=>checkSession(session),0)}
+});
+db.auth.getSession().then(({data,error})=>{
+if(recoveryMode){
+if(data.session)showReset();
+else showLogin('קישור השחזור אינו תקף או שפג תוקפו. בקש קישור חדש.','error');
+}else checkSession(data.session);
+});
+$('resetForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const password=$('newPassword').value;
+const confirmation=$('confirmPassword').value;
+if(password.length<8){$('resetMessage').className='notice error';$('resetMessage').textContent='הסיסמה חייבת להכיל לפחות 8 תווים.';return}
+if(password!==confirmation){$('resetMessage').className='notice error';$('resetMessage').textContent='הסיסמאות אינן תואמות.';return}
+const btn=$('resetBtn');btn.disabled=true;$('resetMessage').className='notice';$('resetMessage').textContent='שומר את הסיסמה...';
+try{
+const {error}=await db.auth.updateUser({password});
+if(error){$('resetMessage').className='notice error';$('resetMessage').textContent='לא ניתן לעדכן את הסיסמה: '+error.message;return}
+recoveryMode=false;
+history.replaceState(null,document.title,location.pathname+location.search);
+await db.auth.signOut({scope:'local'});
+$('newPassword').value='';$('confirmPassword').value='';
+showLogin('הסיסמה עודכנה בהצלחה. כעת ניתן להתחבר באמצעות הסיסמה החדשה.','success');
+}catch(err){$('resetMessage').className='notice error';$('resetMessage').textContent='אירעה שגיאה בשמירת הסיסמה. נסה שוב.'}
+finally{btn.disabled=false}
+});
 </script>
 </body></html>
