@@ -27,8 +27,15 @@ table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;bo
 <main class="wrap">
 <section class="panel login" id="loginPanel">
 <h2>כניסה למערכת</h2><p class="notice">הגישה מיועדת למשתמשים שהוזמנו ואושרו על ידי מנהלי המערכת.</p>
-<form id="loginForm"><label for="email">כתובת דוא״ל</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"><button id="loginBtn" type="submit">שליחת קישור התחברות</button></form>
+<form id="loginForm">
+<label for="email">שם משתמש (כתובת דוא״ל)</label>
+<input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
+<label for="password">סיסמה</label>
+<input id="password" type="password" autocomplete="current-password" required placeholder="הזנת סיסמה">
+<button id="loginBtn" type="submit">כניסה למערכת</button>
+</form>
 <p id="loginMessage" class="notice" aria-live="polite"></p>
+<p class="note">הכניסה מתבצעת באמצעות שם משתמש וסיסמה. אין הרשמה עצמית למערכת.</p>
 </section>
 <section id="appPanel" class="hidden">
 <div class="cards">
@@ -57,7 +64,27 @@ function renderRows(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>
 function renderMap(rows){if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map)}markers.forEach(m=>m.remove());markers=[];const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#315b86',fillColor:'#4f91c8',fillOpacity:.7,weight:1}).addTo(map);m.bindPopup('<b>'+escapeHtml(p.name)+'</b><br>אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL'));markers.push(m);bounds.push([p.latitude,p.longitude])});if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});else map.setView([31.5,35.1],7);setTimeout(()=>map.invalidateSize(),100)}
 async function loadData(){ $('dataMessage').textContent='';const {data,error}=await db.from('settlements').select('id,name,population_total,osm_place_type,longitude,latitude').order('name');if(error){$('dataMessage').textContent='שגיאה בטעינת הנתונים: '+error.message;return}settlements=data||[];$('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');renderRows(settlements);renderMap(settlements);if(!settlements.length)$('dataMessage').textContent='ההתחברות פעילה. מסד הנתונים עדיין לא אוכלס ברשומות יישובים.'}
 async function checkSession(session){if(!session){showLogin();return}const {data,error}=await db.from('user_profiles').select('display_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.is_active){await db.auth.signOut();showLogin('החשבון עדיין לא קיבל הרשאה למערכת. יש לפנות למנהל.','error');return}showApp(session.user,data);await loadData()}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;$('loginMessage').textContent='שולח קישור התחברות...';const {error}=await db.auth.signInWithOtp({email:$('email').value.trim(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin}});btn.disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='לא ניתן לשלוח קישור: '+error.message}else{$('loginMessage').className='notice success';$('loginMessage').textContent='אם הכתובת מורשית במערכת, נשלח אליה קישור התחברות. בדקו גם בתיקיית הספאם.'}});
+$('loginForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const btn=$('loginBtn');
+btn.disabled=true;
+$('loginMessage').className='notice';
+$('loginMessage').textContent='בודק פרטי התחברות...';
+try{
+const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+if(error){
+$('loginMessage').className='notice error';
+$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה. בדקו את שם המשתמש והסיסמה.';
+}else{
+$('password').value='';
+$('loginMessage').className='notice success';
+$('loginMessage').textContent='התחברת בהצלחה. טוען את המערכת...';
+}
+}catch(err){
+$('loginMessage').className='notice error';
+$('loginMessage').textContent='אירעה שגיאה בעת ניסיון ההתחברות. נסו שוב.';
+}finally{btn.disabled=false;}
+});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
 $('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name).toLowerCase().includes(q));renderRows(rows);renderMap(rows)});
 db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>checkSession(session),0)});
