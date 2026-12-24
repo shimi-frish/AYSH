@@ -105,12 +105,16 @@ function ensureLeaflet(){
  if(window.L)return Promise.resolve(true);
  if(leafletLoadPromise)return leafletLoadPromise;
  leafletLoadPromise=new Promise(resolve=>{
-  const urls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'];
+  const urls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
   let index=0;
   const tryNext=()=>{
    if(window.L){resolve(true);return}
    if(index>=urls.length){resolve(false);return}
-   const script=document.createElement('script');script.src=urls[index++];script.onload=()=>resolve(!!window.L);script.onerror=tryNext;document.head.appendChild(script);
+   const script=document.createElement('script');
+   script.src=urls[index++];
+   script.onload=()=>{if(window.L)resolve(true);else tryNext()};
+   script.onerror=tryNext;
+   document.head.appendChild(script);
   };
   tryNext();
  });
@@ -242,46 +246,92 @@ function setupMap(id){
  const el=$(id);
  if(!el)return null;
  if(el._map)return el._map;
- if(!window.L){el.innerHTML='<div class="empty">רכיב המפה עדיין נטען…</div>';return null}
+ if(!window.L){el.innerHTML='<div class="empty">רכיב המפה עדיין אינו זמין. נסה לרענן את הדף.</div>';return null}
  const m=L.map(el,{scrollWheelZoom:true,preferCanvas:true,zoomControl:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'});
- const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
- let fallbackUsed=false,errors=0;
- carto.addTo(m);
- carto.on('tileerror',()=>{
-  errors++;
-  if(errors>=3&&!fallbackUsed){
-   fallbackUsed=true;
-   if(m.hasLayer(carto))m.removeLayer(carto);
-   osm.addTo(m);
-   if($('mapStatus'))$('mapStatus').textContent='עברנו אוטומטית לשכבת מפה חלופית.';
+ const providers=[
+  {name:'CARTO',layer:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'})},
+  {name:'OpenStreetMap',layer:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})},
+  {name:'Esri',layer:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})}
+ ];
+ let active=-1,failures=0,baseLoaded=false,fallbackTimer=null,activeLayer=null;
+ const setStatus=msg=>{if($('mapStatus'))$('mapStatus').textContent=msg};
+ function startProvider(index){
+  if(index>=providers.length){
+   setStatus('לא הצלחתי לטעון שכבת רקע מאף שרת מפות. בדוק חסימת רשת או VPN; ניתן לנסות לרענן.');
+   return;
   }
- });
- osm.on('tileerror',()=>{if($('mapStatus'))$('mapStatus').textContent='שכבת המפה אינה זמינה כרגע. סמני היישובים עשויים עדיין להופיע.'});
+  active=index;failures=0;baseLoaded=false;activeLayer=providers[index].layer;
+  setStatus('מנסה לטעון שכבת מפה ('+providers[index].name+')…');
+  activeLayer.on('tileload',()=>{
+   if(active!==index)return;
+   baseLoaded=true;
+   if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null}
+   setStatus('שכבת הרקע נטענה ('+providers[index].name+').');
+  });
+  activeLayer.on('tileerror',()=>{
+   if(active!==index||baseLoaded)return;
+   failures++;
+   if(failures>=3)nextProvider();
+  });
+  activeLayer.addTo(m);
+  fallbackTimer=setTimeout(()=>{if(active===index&&!baseLoaded)nextProvider()},12000);
+ }
+ function nextProvider(){
+  if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null}
+  if(activeLayer&&m.hasLayer(activeLayer))m.removeLayer(activeLayer);
+  startProvider(active+1);
+ }
+ startProvider(0);
  el._map=m;
  m.whenReady(()=>requestAnimationFrame(()=>m.invalidateSize({pan:false})));
+ m._baseLoaded=()=>baseLoaded;
  return m;
 }
 function renderCategory(containerId,category){const rows=details.filter(d=>category.includes(d.category));if(!rows.length){$(containerId).innerHTML='<div class="empty">אין כרגע נתונים בתחום זה במאגר.</div>';return}$(containerId).innerHTML=rows.map(d=>{const p=settlements.find(x=>x.id===d.settlement_id);return '<div class="field" style="margin-bottom:9px"><span>'+esc(p?.name||'יישוב לא מזוהה')+' · '+esc(labels[d.category]||d.category)+'</span><b>'+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:7px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>'}).join('')}
 async function loadData(){
-const [a,b,c]=await Promise.all([db.from('settlements').select('*').order('name'),db.from('settlement_data').select('*').order('created_at',{ascending:false}),db.from('data_sources').select('*').order('created_at',{ascending:false})]);
-if(a.error){$('overviewMessage').textContent='שגיאה בטעינת היישובים: '+a.error.message;return}
-settlements=a.data||[];details=b.error?[]:(b.data||[]);sources=c.error?[]:(c.data||[]);
-$('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');$('detailCount').textContent=details.length.toLocaleString('he-IL');$('sourceCount').textContent=sources.length.toLocaleString('he-IL');
-$('overviewMessage').textContent=details.length?'נטענו '+details.length+' רשומות מידע מפורט ו-'+sources.length+' מקורות. בחר יישוב כדי לעיין בכרטיס המלא.':'המאגר כולל כרגע '+settlements.length+' יישובים, אך אין עדיין רשומות במאגר המידע המפורט או במאגר המקורות. לכן חלק מהתחומים מוצגים כממשק מוכן ללא נתונים. אין כאן נתונים מומצאים.';
-const places=[...new Set(settlements.map(p=>p.osm_place_type).filter(Boolean))];$('placeFilter').innerHTML='<option value="">כל סוגי היישובים</option>'+places.map(x=>'<option>'+esc(x)+'</option>').join('');
-const cats=[...new Set(details.map(d=>d.category).filter(Boolean))];$('demoCategory').innerHTML='<option value="">כל תתי התחומים</option>'+cats.map(x=>'<option value="'+esc(x)+'">'+esc(labels[x]||x)+'</option>').join('');
-renderTable(settlements);
-$('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
-renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
-const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
-$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
-if($('mapStatus'))$('mapStatus').textContent='מאתחל את המפה…';
-ensureLeaflet().then(ok=>{
- if(!ok){if($('map'))$('map').innerHTML='<div class="empty">לא ניתן לטעון את ספריית המפה. בדוק חיבור לרשת ונסה לרענן.</div>';if($('mapStatus'))$('mapStatus').textContent='טעינת רכיב המפה נכשלה גם לאחר ניסיון משרת חלופי.';return}
- map=setupMap('map');
- requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements);if($('mapStatus'))$('mapStatus').textContent='המפה נטענה. ניתן לבחור יישוב לפתיחת הכרטיס.'}}));
-});
+ const leafletReady=await ensureLeaflet();
+ if(leafletReady){
+  map=setupMap('map');
+  requestAnimationFrame(()=>{if(map)map.invalidateSize({pan:false})});
+ }else{
+  if($('map'))$('map').innerHTML='<div class="empty">לא ניתן לטעון את ספריית המפה. ייתכן שהרשת חוסמת את שרתי הספריות.</div>';
+  if($('mapStatus'))$('mapStatus').textContent='טעינת רכיב המפה נכשלה מכל שרתי הספריות שנבדקו.';
+ }
+ let results;
+ try{
+  results=await Promise.all([
+   db.from('settlements').select('*').order('name'),
+   db.from('settlement_data').select('*').order('created_at',{ascending:false}),
+   db.from('data_sources').select('*').order('created_at',{ascending:false})
+  ]);
+ }catch(err){
+  $('overviewMessage').textContent='שגיאה בטעינת נתוני המערכת: '+(err?.message||String(err));
+  if($('mapStatus'))$('mapStatus').textContent='רכיב המפה אותחל, אך טעינת נתוני היישובים נכשלה.';
+  return;
+ }
+ const [a,b,c]=results;
+ if(a.error){
+  $('overviewMessage').textContent='שגיאה בטעינת היישובים: '+a.error.message;
+  if($('mapStatus'))$('mapStatus').textContent='המפה אותחלה, אך נתוני היישובים לא נטענו: '+a.error.message;
+  return;
+ }
+ settlements=a.data||[];details=b.error?[]:(b.data||[]);sources=c.error?[]:(c.data||[]);
+ $('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');$('detailCount').textContent=details.length.toLocaleString('he-IL');$('sourceCount').textContent=sources.length.toLocaleString('he-IL');
+ $('overviewMessage').textContent=details.length?'נטענו '+details.length+' רשומות מידע מפורט ו-'+sources.length+' מקורות. בחר יישוב כדי לעיין בכרטיס המלא.':'המאגר כולל כרגע '+settlements.length+' יישובים, אך אין עדיין רשומות במאגר המידע המפורט או במאגר המקורות. לכן חלק מהתחומים מוצגים כממשק מוכן ללא נתונים. אין כאן נתונים מומצאים.';
+ const places=[...new Set(settlements.map(p=>p.osm_place_type).filter(Boolean))];$('placeFilter').innerHTML='<option value="">כל סוגי היישובים</option>'+places.map(x=>'<option>'+esc(x)+'</option>').join('');
+ const cats=[...new Set(details.map(d=>d.category).filter(Boolean))];$('demoCategory').innerHTML='<option value="">כל תתי התחומים</option>'+cats.map(x=>'<option value="'+esc(x)+'">'+esc(labels[x]||x)+'</option>').join('');
+ renderTable(settlements);
+ $('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
+ renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
+ const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
+ $('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
+ if(map){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   map.invalidateSize({pan:false});
+   mapMarkers(map,settlements);
+   if(map._baseLoaded&&!map._baseLoaded()&&$('mapStatus'))$('mapStatus').textContent='סמני היישובים נטענו ('+located+'), אך שכבת הרקע עדיין אינה זמינה.';
+  }));
+ }
 }
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)ensureLeaflet().then(ok=>{if(ok){map=setupMap('map');requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}});else requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
