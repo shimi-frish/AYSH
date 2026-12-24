@@ -173,10 +173,9 @@ function recordCard(d){
 function demographicPanel(content){
  if(!content?.breakdown?.length)return '<div class="profile-empty">לא הוזן ליישוב זה פילוח גיל ומגדר במאגר.</div>';
  return '<div class="chart-grid">'+
-  '<div class="chart-card"><h4>התפלגות אוכלוסייה לפי קבוצת גיל</h4><div class="chart-box"><canvas id="ageTotalChart"></canvas></div></div>'+
-  '<div class="chart-card"><h4>חלוקה בין גברים לנשים</h4><div id="genderChartWrap" class="chart-box"><canvas id="genderChart"></canvas></div></div>'+
-  '<div class="chart-card" style="grid-column:1/-1"><h4>השוואת גברים ונשים לפי קבוצת גיל</h4><div class="chart-box"><canvas id="ageSexChart"></canvas></div></div>'+
- '</div><p class="profile-footnote">'+(content.coverage?.complete?'הפילוח כולל את כל קבוצות הגיל ואת שלוש שורות הסיכום (סה״כ, גברים ונשים).':'הפילוח חלקי. קבוצות גיל או נתוני מגדר שלא הופיעו במאגר מוצגים כחסרים ולא כאפס.')+'</p>';
+  '<div class="chart-card" style="grid-column:1/-1"><h4>פירמידת אוכלוסייה לפי גיל ומגדר</h4><div class="chart-box" style="height:390px"><canvas id="ageSexChart"></canvas></div></div>'+
+  '<div class="chart-card" style="grid-column:1/-1"><h4>גודל האוכלוסייה לפי קבוצת גיל</h4><div class="chart-box" style="height:300px"><canvas id="ageTotalChart"></canvas></div></div>'+
+ '</div><p class="profile-footnote">'+(content.coverage?.complete?'הפילוח כולל את כל קבוצות הגיל ואת שלוש שורות הסיכום (סה״כ, גברים ונשים).':'הפילוח חלקי. קבוצות גיל או נתוני מגדר שלא הופיעו במאגר מוצגים כחסרים ולא כאפס.')+' בפירמידה הגברים מוצגים משמאל והנשים מימין.</p>';
 }
 function destroyProfileCharts(){profileCharts.forEach(ch=>{try{ch.destroy()}catch(e){}});profileCharts=[]}
 function drawDemographicCharts(content){
@@ -184,19 +183,33 @@ function drawDemographicCharts(content){
  const rows=content.breakdown;
  const valuesFor=sex=>Object.fromEntries(rows.filter(x=>x.sex===sex).map(x=>[x.age_group,Number(x.population)]));
  const total=valuesFor('סהכ'),men=valuesFor('גברים'),women=valuesFor('נשים');
- const series=sex=>AGE_GROUPS.map(a=>Object.prototype.hasOwnProperty.call(sex,a)?sex[a]:null);
- const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Arial'}}}},scales:{x:{ticks:{font:{family:'Arial'}}},y:{beginAtZero:true,ticks:{precision:0,font:{family:'Arial'}}}}};
- const a=$('ageTotalChart');
- if(a)profileCharts.push(new Chart(a,{type:'bar',data:{labels:AGE_GROUPS,datasets:[{label:'אוכלוסייה',data:series(total),backgroundColor:'#4c91b5',borderRadius:5}]},options:{...common,plugins:{...common.plugins,legend:{display:false}},scales:{...common.scales,x:{...common.scales.x,ticks:{...common.scales.x.ticks,maxRotation:45,minRotation:35}}}}}));
- const completeGender=AGE_GROUPS.every(g=>Object.prototype.hasOwnProperty.call(men,g)&&Object.prototype.hasOwnProperty.call(women,g));
- const gw=$('genderChartWrap');
- if(!completeGender&&gw)gw.innerHTML='<div class="profile-empty">לא ניתן להציג חלוקה מלאה בין גברים לנשים: חסרים נתונים בחלק מקבוצות הגיל.</div>';
- if(completeGender){
-  const maleTotal=AGE_GROUPS.reduce((s,g)=>s+men[g],0),femaleTotal=AGE_GROUPS.reduce((s,g)=>s+women[g],0),gc=$('genderChart');
-  if(gc)profileCharts.push(new Chart(gc,{type:'doughnut',data:{labels:['גברים','נשים'],datasets:[{data:[maleTotal,femaleTotal],backgroundColor:['#4c91b5','#d68b9b'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Arial'}}}}}}));
+ const ageOrder=[...AGE_GROUPS].reverse();
+ const series=(values,order=AGE_GROUPS)=>order.map(g=>Object.prototype.hasOwnProperty.call(values,g)?values[g]:null);
+ const font={family:'Arial',size:11};
+ const totalCanvas=$('ageTotalChart');
+ if(totalCanvas)profileCharts.push(new Chart(totalCanvas,{
+  type:'bar',
+  data:{labels:ageOrder,datasets:[{label:'תושבים',data:series(total,ageOrder),backgroundColor:'#5489aa',borderRadius:4,barPercentage:.78,categoryPercentage:.88}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw==null?'אין נתון':Number(ctx.raw).toLocaleString('he-IL')+' תושבים'}}},scales:{x:{beginAtZero:true,ticks:{font,callback:v=>Number(v).toLocaleString('he-IL')},title:{display:true,text:'מספר תושבים',font}},y:{ticks:{font}}}}
+ }));
+ const pyramidCanvas=$('ageSexChart');
+ if(pyramidCanvas){
+  const male=ageOrder.map(g=>Object.prototype.hasOwnProperty.call(men,g)?-men[g]:null);
+  const female=ageOrder.map(g=>Object.prototype.hasOwnProperty.call(women,g)?women[g]:null);
+  const maxVal=Math.max(1,...male.filter(v=>v!==null).map(Math.abs),...female.filter(v=>v!==null).map(Math.abs));
+  const axisMax=Math.ceil(maxVal*1.12);
+  profileCharts.push(new Chart(pyramidCanvas,{
+   type:'bar',
+   data:{labels:ageOrder,datasets:[
+    {label:'גברים',data:male,backgroundColor:'#547fa6',borderColor:'#426b91',borderWidth:1,borderRadius:3,barPercentage:.86,categoryPercentage:.9},
+    {label:'נשים',data:female,backgroundColor:'#cf8995',borderColor:'#b96f7c',borderWidth:1,borderRadius:3,barPercentage:.86,categoryPercentage:.9}
+   ]},
+   options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:false,
+    plugins:{legend:{position:'bottom',labels:{font}},tooltip:{callbacks:{label:ctx=>ctx.raw==null?'אין נתון':ctx.dataset.label+': '+Math.abs(Number(ctx.raw)).toLocaleString('he-IL')+' תושבים'}}},
+    scales:{x:{min:-axisMax,max:axisMax,grid:{color:ctx=>ctx.tick.value===0?'#667788':'#e6ebef',lineWidth:ctx=>ctx.tick.value===0?2:1},ticks:{font,callback:v=>Math.abs(Number(v)).toLocaleString('he-IL')},title:{display:true,text:'מספר תושבים',font}},y:{ticks:{font},grid:{display:false}}}
+   }
+  }));
  }
- const sx=$('ageSexChart');
- if(sx)profileCharts.push(new Chart(sx,{type:'bar',data:{labels:AGE_GROUPS,datasets:[{label:'גברים',data:series(men),backgroundColor:'#4c91b5',borderRadius:4},{label:'נשים',data:series(women),backgroundColor:'#d68b9b',borderRadius:4}]},options:{...common,scales:{...common.scales,x:{...common.scales.x,ticks:{...common.scales.x.ticks,maxRotation:45,minRotation:35}}}}}));
 }
 function openDetail(p){
  destroyProfileCharts();
