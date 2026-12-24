@@ -25,6 +25,42 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 .note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:13px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto}.navbtn{min-width:max-content;width:auto}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.category-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wrap{padding:10px}.kpis{grid-template-columns:1fr 1fr}.kpi strong{font-size:22px}.detail-grid,.category-grid{grid-template-columns:1fr}header{padding:14px}.brand h1{font-size:17px}}
+
+/* One-stop settlement workspace */
+.layout{grid-template-columns:minmax(0,1fr)!important}
+.sidebar{display:none!important}
+#page-map .pagehead{margin-bottom:12px}
+#map{height:calc(100vh - 245px);min-height:520px;max-height:820px}
+.modal{padding:14px}
+.modalbox{width:min(1180px,100%);max-height:94vh;padding:22px}
+.profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.profile-lead{display:flex;gap:10px;align-items:center}
+.profile-avatar{width:48px;height:48px;border-radius:14px;background:#e6f0f6;color:#1c577d;display:grid;place-items:center;font-size:23px;font-weight:700}
+.profile-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.profile-kpi{background:#f6f9fb;border:1px solid var(--line);padding:13px;border-radius:11px}
+.profile-kpi span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.profile-kpi strong{display:block;font-size:20px;color:#173f5c}
+.profile-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.profile-tab{border:1px solid var(--line);background:#f7f9fb;color:#42576b;border-radius:9px;padding:9px 14px;white-space:nowrap;font-weight:600}
+.profile-tab.active{background:#e8f1f7;border-color:#b8d0e0;color:#17496c}
+.profile-pane{display:none}.profile-pane.active{display:block}
+.profile-pane-title{font-size:17px;margin:5px 0 13px}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chart-card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.chart-card h4{font-size:14px;margin:0 0 10px;color:#2c465e}
+.chart-box{height:275px;position:relative}
+.profile-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-record{border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}
+.profile-record h4{margin:0 0 9px;font-size:14px;color:#234761}
+.profile-record p{margin:0;line-height:1.75;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-record .record-meta{font-size:11px;color:var(--muted);margin-bottom:6px}
+.profile-attrs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.profile-attr{font-size:11px;color:#426078;background:#edf3f7;border-radius:30px;padding:6px 9px}
+.profile-empty{padding:20px;border-radius:10px;background:#f7f9fb;color:var(--muted);font-size:13px;line-height:1.7}
+.profile-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin:12px 2px 0}
+@media(max-width:760px){#map{height:68vh;min-height:470px}.profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid,.profile-records{grid-template-columns:1fr}.modalbox{padding:15px}.chart-box{height:250px}}
+@media(max-width:460px){.profile-kpi strong{font-size:17px}.modal{padding:6px}.modalbox{max-height:97vh}}
+
 </style>
 </head>
 <body>
@@ -44,11 +80,11 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 <button class="navbtn" data-page="sources"><span class="navicon">▧</span>מקורות ואיכות מידע</button>
 </aside>
 <div class="main">
-<section class="page" id="page-overview"><div class="pagehead"><div><h2>סקירה כללית</h2><p>תמונת מצב של המאגר והמידע הזמין במערכת</p></div></div>
+<section class="page hidden" id="page-overview"><div class="pagehead"><div><h2>סקירה כללית</h2><p>תמונת מצב של המאגר והמידע הזמין במערכת</p></div></div>
 <div class="kpis"><div class="card kpi"><div class="label">יישובים במאגר</div><strong id="count">—</strong><small>רשומות יישובים</small></div><div class="card kpi"><div class="label">אוכלוסייה מצטברת</div><strong id="population">—</strong><small>לפי הנתונים שהוזנו</small></div><div class="card kpi"><div class="label">רשומות מידע מפורט</div><strong id="detailCount">—</strong><small>נתונים לפי תחומים</small></div><div class="card kpi"><div class="label">מקורות מידע</div><strong id="sourceCount">—</strong><small>אסמכתאות מתועדות</small></div></div>
 <div class="grid2"><div class="panel"><h3 class="section-title">פיזור גאוגרפי</h3><div id="overviewMap" style="height:350px;border-radius:9px"></div></div><div class="panel"><h3 class="section-title">תחומי המידע במערכת</h3><div class="category-grid" style="grid-template-columns:1fr 1fr"><div class="category">♙<strong>דמוגרפיה</strong><p>אוכלוסייה ומאפיינים חברתיים</p></div><div class="category">↗<strong>כלכלה</strong><p>תעסוקה ופעילות כלכלית</p></div><div class="category">⌂<strong>תשתיות</strong><p>מים, חשמל, ביוב ותחבורה</p></div><div class="category">✚<strong>שירותים</strong><p>בריאות, חינוך ושירותים ציבוריים</p></div><div class="category">◇<strong>מורשת ומשאבים</strong><p>אתרים ומשאבי טבע</p></div><div class="category">▧<strong>מקורות</strong><p>תיעוד, אסמכתאות ואיכות נתונים</p></div></div></div></div>
 <div id="overviewMessage" class="empty" style="margin-top:15px"></div></section>
-<section class="page hidden" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
+<section class="page" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
 <section class="page hidden" id="page-settlements"><div class="pagehead"><div><h2>מאגר היישובים</h2><p>חיפוש, סינון ועיון בפרטי היישובים</p></div></div><div class="panel"><div class="toolbar"><input id="settlementSearch" placeholder="חיפוש לפי שם יישוב"><select id="placeFilter"><option value="">כל סוגי היישובים</option></select></div><div class="table-wrap"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th><th>קואורדינטות</th><th>רשומות מידע</th></tr></thead><tbody id="settlementRows"><tr><td colspan="5">טוען...</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="page-demography"><div class="pagehead"><div><h2>דמוגרפיה וחברה</h2><p>נתונים דמוגרפיים ומאפיינים חברתיים לפי יישוב</p></div></div><div class="panel"><div class="toolbar"><input id="demoSearch" placeholder="חיפוש יישוב"><select id="demoCategory"><option value="">כל תתי התחומים</option></select></div><div id="demoContent" class="empty">טוען נתונים...</div></div></section>
 <section class="page hidden" id="page-economy"><div class="pagehead"><div><h2>כלכלה ותעסוקה</h2><p>מאפייני פעילות כלכלית, תעסוקה ומקורות פרנסה</p></div></div><div class="panel"><div id="economyContent" class="empty">טוען נתונים...</div></div></section>
@@ -58,7 +94,7 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 </div></div></section>
 </main>
 <div class="modal" id="detailModal"><div class="modalbox"><div class="modalhead"><div><h2 id="detailTitle" style="margin:0 0 5px">כרטיס יישוב</h2><div id="detailSub" class="notice"></div></div><button class="close" id="closeDetail">סגירה ✕</button></div><div id="detailBody" style="margin-top:18px"></div></div></div>
-<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 const SUPABASE_URL='https://esidmgramqcqgbdxrfrj.supabase.co',SUPABASE_KEY='sb_publishable_t3UnjmJlv78GIP8fOGOemQ_GRqZNyMk';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
@@ -73,8 +109,94 @@ function showApp(user,profile){$('loginPanel').classList.add('hidden');$('resetP
 function valueText(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v,null,2);return String(v)}
 function renderField(k,v){return '<div class="field"><span>'+esc(labels[k]||k)+'</span><b>'+esc(valueText(v))+'</b></div>'}
 function detailFor(id){return details.filter(d=>d.settlement_id===id)}
-function demographicHtml(content){const rows=content?.breakdown||[];if(!rows.length)return '<div class="empty">אין נתוני גיל ומגדר ליישוב זה.</div>';const ages=['0-5','6-10','11-15','16-20','21-25','26-30','31-35','36-40','41-45','46-50','51-55','56-60','61+'];const by=(sex)=>Object.fromEntries(rows.filter(x=>x.sex===sex).map(x=>[x.age_group,x.population]));const total=by('סהכ'),men=by('גברים'),women=by('נשים');return '<div class="table-wrap"><table><thead><tr><th>קבוצת גיל</th><th>סה״כ</th><th>גברים</th><th>נשים</th></tr></thead><tbody>'+ages.map(a=>'<tr><td>'+a+'</td><td>'+Number(total[a]||0).toLocaleString('he-IL')+'</td><td>'+Number(men[a]||0).toLocaleString('he-IL')+'</td><td>'+Number(women[a]||0).toLocaleString('he-IL')+'</td></tr>').join('')+'</tbody></table></div><p class="note">'+(content?.coverage?.complete?'פילוח מלא לפי קבוצות גיל ומגדר.':'הנתונים חלקיים: לא כל קבוצות הגיל והמגדר מופיעות במקור עבור יישוב זה.')+'</p>'}
-function openDetail(p){const ds=detailFor(p.id);$('detailTitle').textContent=p.name;$('detailSub').textContent='אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL')+' · '+(p.osm_place_type||'סוג לא צוין');let html='<div class="detail-grid">'+renderField('name',p.name)+renderField('population_total',p.population_total)+renderField('osm_name',p.osm_name)+renderField('osm_id',p.osm_id)+renderField('longitude',p.longitude)+renderField('latitude',p.latitude)+'</div>';if(p.summary)html+='<h3>תקציר</h3><p>'+esc(p.summary)+'</p>';html+='<h3 style="margin-top:22px">מידע לפי תחומים</h3>';if(!ds.length)html+='<div class="empty">אין עדיין מידע מפורט ליישוב זה.</div>';else html+=ds.map(d=>'<div class="field" style="margin:9px 0"><b>'+esc(labels[d.category]||d.category)+' · '+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:8px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>').join('');$('detailBody').innerHTML=html;$('detailModal').classList.add('open')}
+const AGE_GROUPS=['0-5','6-10','11-15','16-20','21-25','26-30','31-35','36-40','41-45','46-50','51-55','56-60','61+'];
+let profileCharts=[];
+function categoryBucket(category){
+ if(['demography','population','clans'].includes(category))return 'demography';
+ if(['economy','employment'].includes(category))return 'economy';
+ if(['infrastructure','services','health','education'].includes(category))return 'services';
+ if(['heritage','resources'].includes(category))return 'heritage';
+ return 'other';
+}
+const bucketTitles={demography:'דמוגרפיה',economy:'כלכלה ותעסוקה',services:'תשתיות ושירותים',heritage:'היסטוריה ומשאבים',other:'מידע נוסף'};
+function safeContentHtml(value){
+ if(value===null||value===undefined||value==='')return '<div class="profile-empty">אין תוכן להצגה.</div>';
+ if(typeof value==='string'||typeof value==='number'||typeof value==='boolean')return '<p>'+esc(String(value))+'</p>';
+ if(Array.isArray(value))return '<ul>'+value.map(x=>'<li>'+esc(typeof x==='object'?JSON.stringify(x):x)+'</li>').join('')+'</ul>';
+ if(typeof value==='object'){
+  const entries=Object.entries(value).filter(([k])=>!['source_reference','source_settlement_id','coverage','breakdown'].includes(k));
+  if(!entries.length)return '<div class="profile-empty">אין פרטים נוספים להצגה.</div>';
+  return '<div class="detail-grid">'+entries.map(([k,v])=>'<div class="field"><span>'+esc(labels[k]||k)+'</span><b>'+esc(typeof v==='object'?JSON.stringify(v):v)+'</b></div>').join('')+'</div>';
+ }
+ return '<p>'+esc(valueText(value))+'</p>';
+}
+function recordCard(d){
+ const content=d.content||{};
+ const text=content.text;
+ const body=text!==undefined?safeContentHtml(text):safeContentHtml(content);
+ return '<article class="profile-record"><div class="record-meta">'+esc(labels[d.category]||d.category)+'</div><h4>'+esc(d.title||labels[d.category]||'מידע נוסף')+'</h4>'+body+'</article>';
+}
+function demographicPanel(content){
+ if(!content?.breakdown?.length)return '<div class="profile-empty">לא הוזן ליישוב זה פילוח גיל ומגדר במאגר.</div>';
+ return '<div class="chart-grid">'+
+  '<div class="chart-card"><h4>התפלגות אוכלוסייה לפי קבוצת גיל</h4><div class="chart-box"><canvas id="ageTotalChart"></canvas></div></div>'+
+  '<div class="chart-card"><h4>חלוקה בין גברים לנשים</h4><div id="genderChartWrap" class="chart-box"><canvas id="genderChart"></canvas></div></div>'+
+  '<div class="chart-card" style="grid-column:1/-1"><h4>השוואת גברים ונשים לפי קבוצת גיל</h4><div class="chart-box"><canvas id="ageSexChart"></canvas></div></div>'+
+ '</div><p class="profile-footnote">'+(content.coverage?.complete?'הפילוח כולל את כל קבוצות הגיל ואת שלוש שורות הסיכום (סה״כ, גברים ונשים).':'הפילוח חלקי. קבוצות גיל או נתוני מגדר שלא הופיעו במאגר מוצגים כחסרים ולא כאפס.')+'</p>';
+}
+function destroyProfileCharts(){profileCharts.forEach(ch=>{try{ch.destroy()}catch(e){}});profileCharts=[]}
+function drawDemographicCharts(content){
+ if(!window.Chart||!content?.breakdown?.length)return;
+ const rows=content.breakdown;
+ const valuesFor=sex=>Object.fromEntries(rows.filter(x=>x.sex===sex).map(x=>[x.age_group,Number(x.population)]));
+ const total=valuesFor('סהכ'),men=valuesFor('גברים'),women=valuesFor('נשים');
+ const series=sex=>AGE_GROUPS.map(a=>Object.prototype.hasOwnProperty.call(sex,a)?sex[a]:null);
+ const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Arial'}}}},scales:{x:{ticks:{font:{family:'Arial'}}},y:{beginAtZero:true,ticks:{precision:0,font:{family:'Arial'}}}}};
+ const a=$('ageTotalChart');
+ if(a)profileCharts.push(new Chart(a,{type:'bar',data:{labels:AGE_GROUPS,datasets:[{label:'אוכלוסייה',data:series(total),backgroundColor:'#4c91b5',borderRadius:5}]},options:{...common,plugins:{...common.plugins,legend:{display:false}},scales:{...common.scales,x:{...common.scales.x,ticks:{...common.scales.x.ticks,maxRotation:45,minRotation:35}}}}}));
+ const completeGender=AGE_GROUPS.every(g=>Object.prototype.hasOwnProperty.call(men,g)&&Object.prototype.hasOwnProperty.call(women,g));
+ const gw=$('genderChartWrap');
+ if(!completeGender&&gw)gw.innerHTML='<div class="profile-empty">לא ניתן להציג חלוקה מלאה בין גברים לנשים: חסרים נתונים בחלק מקבוצות הגיל.</div>';
+ if(completeGender){
+  const maleTotal=AGE_GROUPS.reduce((s,g)=>s+men[g],0),femaleTotal=AGE_GROUPS.reduce((s,g)=>s+women[g],0),gc=$('genderChart');
+  if(gc)profileCharts.push(new Chart(gc,{type:'doughnut',data:{labels:['גברים','נשים'],datasets:[{data:[maleTotal,femaleTotal],backgroundColor:['#4c91b5','#d68b9b'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Arial'}}}}}}));
+ }
+ const sx=$('ageSexChart');
+ if(sx)profileCharts.push(new Chart(sx,{type:'bar',data:{labels:AGE_GROUPS,datasets:[{label:'גברים',data:series(men),backgroundColor:'#4c91b5',borderRadius:4},{label:'נשים',data:series(women),backgroundColor:'#d68b9b',borderRadius:4}]},options:{...common,scales:{...common.scales,x:{...common.scales.x,ticks:{...common.scales.x.ticks,maxRotation:45,minRotation:35}}}}}));
+}
+function openDetail(p){
+ destroyProfileCharts();
+ const ds=detailFor(p.id),dem=ds.find(d=>d.category==='demography');
+ const grouped={demography:[],economy:[],services:[],heritage:[],other:[]};
+ ds.forEach(d=>grouped[categoryBucket(d.category)].push(d));
+ $('detailTitle').textContent=p.name;
+ $('detailSub').textContent=[p.osm_place_type||'סוג יישוב לא צוין',p.population_total!=null?'אוכלוסייה רשומה: '+Number(p.population_total).toLocaleString('he-IL'):null].filter(Boolean).join(' · ');
+ const groups=['economy','services','heritage','other'].filter(k=>grouped[k].length);
+ const tabs=[{id:'summary',label:'תמצית'},{id:'demography',label:'דמוגרפיה'},...groups.map(k=>({id:k,label:bucketTitles[k]}))];
+ const tabHtml=tabs.map((t,i)=>'<button type="button" class="profile-tab'+(i===0?' active':'')+'" data-profile-tab="'+t.id+'">'+t.label+'</button>').join('');
+ const categories=[...new Set(ds.map(d=>labels[d.category]||d.category))];
+ const summary='<div class="profile-kpis">'+
+  '<div class="profile-kpi"><span>אוכלוסייה רשומה</span><strong>'+(p.population_total==null?'—':Number(p.population_total).toLocaleString('he-IL'))+'</strong></div>'+
+  '<div class="profile-kpi"><span>תחומי מידע זמינים</span><strong>'+categories.length.toLocaleString('he-IL')+'</strong></div>'+
+  '<div class="profile-kpi"><span>רשומות בכרטיס</span><strong>'+ds.length.toLocaleString('he-IL')+'</strong></div>'+
+  '<div class="profile-kpi"><span>מיקום גאוגרפי</span><strong>'+(p.latitude!=null&&p.longitude!=null?'קיים':'לא קיים')+'</strong></div>'+
+ '</div><div class="profile-attrs">'+(categories.length?categories.map(x=>'<span class="profile-attr">'+esc(x)+'</span>').join(''):'<span class="profile-attr">טרם הוזן מידע מפורט</span>')+'</div>'+
+ '<div class="profile-records" style="margin-top:15px">'+
+ '<article class="profile-record"><div class="record-meta">פרטי יישוב</div><h4>'+esc(p.name)+'</h4><p>סוג: '+esc(p.osm_place_type||'לא צוין')+'\nקואורדינטות: '+(p.latitude!=null&&p.longitude!=null?Number(p.latitude).toFixed(5)+', '+Number(p.longitude).toFixed(5):'לא הוזנו')+'</p></article>'+
+ '<article class="profile-record"><div class="record-meta">תמונת מצב</div><h4>מידע זמין במערכת</h4><p>'+ (ds.length?'כרטיס זה מרכז '+ds.length+' רשומות מידע ב-'+categories.length+' תחומים.':'עדיין לא הוזן מידע מפורט ליישוב זה.')+'</p></article></div>';
+ const panes='<section class="profile-pane active" data-profile-pane="summary">'+summary+'</section>'+
+ '<section class="profile-pane" data-profile-pane="demography"><h3 class="profile-pane-title">דמוגרפיה וגיל</h3>'+demographicPanel(dem?.content)+'</section>'+
+ groups.map(k=>'<section class="profile-pane" data-profile-pane="'+k+'"><h3 class="profile-pane-title">'+bucketTitles[k]+'</h3><div class="profile-records">'+grouped[k].map(recordCard).join('')+'</div></section>').join('');
+ $('detailBody').innerHTML='<div class="profile-tabs">'+tabHtml+'</div>'+panes;
+ document.querySelectorAll('[data-profile-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.profileTab;
+  document.querySelectorAll('[data-profile-tab]').forEach(x=>x.classList.toggle('active',x===btn));
+  document.querySelectorAll('[data-profile-pane]').forEach(x=>x.classList.toggle('active',x.dataset.profilePane===id));
+  if(id==='demography'&&!profileCharts.length)drawDemographicCharts(dem?.content);
+ }));
+ $('detailModal').classList.add('open');
+ drawDemographicCharts(dem?.content);
+}
 function filtered(q,category){return details.filter(d=>(!category||d.category===category)&&(!q||(settlements.find(p=>p.id===d.settlement_id)?.name||'').includes(q)||String(d.title||'').includes(q)))}
 function renderTable(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr data-id="'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+esc(p.osm_place_type||'—')+'</td><td>'+((p.latitude&&p.longitude)?Number(p.latitude).toFixed(4)+', '+Number(p.longitude).toFixed(4):'—')+'</td><td><span class="pill">'+detailFor(p.id).length+'</span></td></tr>').join(''):'<tr><td colspan="5">לא נמצאו יישובים.</td></tr>';document.querySelectorAll('#settlementRows tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>{const p=settlements.find(x=>x.id===tr.dataset.id);if(p)openDetail(p)}))}
 const MAP_DEFAULT_CENTER=[32.1,35.25],MAP_DEFAULT_ZOOM=10;
@@ -119,18 +241,19 @@ const cats=[...new Set(details.map(d=>d.category).filter(Boolean))];$('demoCateg
 renderTable(settlements);
 $('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
 renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
-overviewMap=setupMap('overviewMap');mapMarkers(overviewMap,settlements);
+map=setupMap('map');
 const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
 $('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}));
 }
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}))}if(name==='overview'&&overviewMap)requestAnimationFrame(()=>overviewMap.invalidateSize({pan:false}))}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}))}}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
 $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
 $('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();const rows=settlements.filter(p=>p.name.toLowerCase().includes(q));const located=rows.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';if(map)mapMarkers(map,rows)});
 $('demoSearch').addEventListener('input',()=>renderCategory('demoContent',['demography','population','clans']));
 $('demoCategory').addEventListener('change',()=>{const cat=$('demoCategory').value;renderCategory('demoContent',cat?[cat]:['demography','population','clans'])});
-$('closeDetail').addEventListener('click',()=>$('detailModal').classList.remove('open'));$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))$('detailModal').classList.remove('open')});
+$('closeDetail').addEventListener('click',()=>{$('detailModal').classList.remove('open');destroyProfileCharts()});$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal')){$('detailModal').classList.remove('open');destroyProfileCharts()}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='בודק פרטי התחברות...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה.'}else $('password').value=''});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
 async function checkSession(session){if(!session){showLogin();return}const {data,error}=await db.from('user_profiles').select('display_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.is_active){await db.auth.signOut();showLogin('החשבון אינו מורשה למערכת.','error');return}showApp(session.user,data);await loadData()}
