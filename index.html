@@ -1,2 +1,66 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AYSH – Geographic Settlement Dashboard</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#1f2937}header{background:#17324d;color:white;padding:22px 28px}h1{margin:0 0 8px}.wrap{max-width:1400px;margin:auto;padding:18px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card,.panel{background:white;border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 1px 5px #0001}.kpi{font-size:28px;font-weight:bold}#map{height:680px;border-radius:8px}.note{font-size:13px;color:#4b5563;line-height:1.55}@media(max-width:760px){.cards{grid-template-columns:1fr}#map{height:520px}}</style></head><body><header><h1>דשבורד גיאוגרפי – יישובי המאגר</h1><div>מיקומי יישובים מ־OpenStreetMap | נתוני אוכלוסייה מתוך המאגר המסונן</div></header><main class="wrap"><section class="cards"><div class="card">יישובים עם מיקום<div class="kpi" id="count">—</div></div><div class="card">אוכלוסייה מצטברת<div class="kpi" id="population">—</div></div><div class="card">מקור מיקומים<div class="kpi">OSM</div></div></section><section class="panel"><h2>מפת היישובים</h2><div id="map"></div><p class="note">גודל הסמן יחסי לאוכלוסייה המדווחת. לחיצה על סמן מציגה פרטי יישוב. המיקומים הם מרכזי יישובים כלליים בלבד. © OpenStreetMap contributors.</p></section><section class="panel"><h2>השוואת אוכלוסייה</h2><ol id="ranking"></ol></section><p class="note">נתוני האוכלוסייה הועתקו ממאגר שנבנה ממסמך שסופק, ולא אומתו מול מקור סטטיסטי חיצוני. יש לעיין ב־DATA_NOTES.md.</p></main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>fetch('settlements_public.csv').then(r=>r.text()).then(t=>{const rows=t.trim().split(/\r?\n/).slice(1).map(line=>{const c=line.split(',');return {name:c[0],population:+c[1]||0,osmName:c[2],osmId:c[3],place:c[4],lon:+c[5],lat:+c[6]}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon));document.getElementById('count').textContent=rows.length;const total=rows.reduce((s,x)=>s+x.population,0);document.getElementById('population').textContent=total.toLocaleString('he-IL');const max=Math.max(...rows.map(x=>x.population));const map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);const bounds=[];rows.forEach(p=>{const marker=L.circleMarker([p.lat,p.lon],{radius:5+18*Math.sqrt(p.population/max),color:'#315b86',fillColor:'#4f91c8',fillOpacity:.68,weight:1}).addTo(map);marker.bindPopup('<b>'+p.name+'</b><br>אוכלוסייה: '+p.population.toLocaleString('he-IL')+'<br>סוג מקום: '+p.place+'<br><a target="_blank" href="https://www.openstreetmap.org/'+p.osmId+'">פתיחה ב־OSM</a>');bounds.push([p.lat,p.lon])});if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});const top=[...rows].sort((a,b)=>b.population-a.population).slice(0,15);document.getElementById('ranking').innerHTML=top.map(p=>'<li>'+p.name+' — '+p.population.toLocaleString('he-IL')+'</li>').join('')});</script></body></html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AYSH – מערכת מידע גאוגרפית</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#17324d;--blue:#315b86;--bg:#f3f6f9;--line:#dce4ec}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:#1f2937}
+header{background:var(--navy);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0 0 7px;font-size:25px}.sub{opacity:.85;font-size:14px}
+.wrap{max-width:1440px;margin:auto;padding:18px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #132b4310}
+.login{max-width:460px;margin:7vh auto;padding:28px}.login h2{margin-top:0}
+input,button{font:inherit;border-radius:8px;padding:12px;border:1px solid #cbd5e1}
+input{width:100%;margin:8px 0 14px}button{background:var(--blue);color:#fff;border:0;cursor:pointer;font-weight:bold}button:disabled{opacity:.55;cursor:wait}
+.notice{font-size:14px;line-height:1.6;color:#475569}.error{color:#b42318}.success{color:#067647}
+.hidden{display:none!important}.top-actions{display:flex;align-items:center;gap:12px}.top-actions button{padding:9px 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kpi{font-size:28px;font-weight:bold;margin-top:8px}
+#map{height:650px;border-radius:9px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:320px;margin:0}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}th{background:#f8fafc}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+@media(max-width:760px){.cards{grid-template-columns:1fr}#map{height:500px}header{padding:18px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header><div><h1>AYSH | מערכת מידע גאוגרפית</h1><div class="sub">מאגר יישובים, שכבות מידע וניתוח מרחבי</div></div><div class="top-actions hidden" id="userBar"><span id="userEmail"></span><span id="userRole"></span><button id="logoutBtn">התנתקות</button></div></header>
+<main class="wrap">
+<section class="panel login" id="loginPanel">
+<h2>כניסה למערכת</h2><p class="notice">הגישה מיועדת למשתמשים שהוזמנו ואושרו על ידי מנהלי המערכת.</p>
+<form id="loginForm"><label for="email">כתובת דוא״ל</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"><button id="loginBtn" type="submit">שליחת קישור התחברות</button></form>
+<p id="loginMessage" class="notice" aria-live="polite"></p>
+</section>
+<section id="appPanel" class="hidden">
+<div class="cards">
+<div class="card">יישובים במאגר<div class="kpi" id="count">—</div></div>
+<div class="card">אוכלוסייה מצטברת<div class="kpi" id="population">—</div></div>
+<div class="card">הרשאה<div class="kpi" id="roleKpi">—</div></div>
+</div>
+<section class="panel"><div class="toolbar"><h2 style="margin:0">מפת היישובים</h2><input id="search" type="search" placeholder="חיפוש יישוב..."></div><div id="map"></div><p class="note">המיקומים הם מרכזי יישובים כלליים בלבד. נתוני האוכלוסייה טרם אומתו מול מקור סטטיסטי חיצוני. © OpenStreetMap contributors.</p></section>
+<section class="panel"><h2>יישובים במאגר</h2><div style="overflow:auto"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th></tr></thead><tbody id="settlementRows"><tr><td colspan="3">טוען נתונים...</td></tr></tbody></table></div></section>
+<p id="dataMessage" class="note"></p>
+</section>
+</main>
+<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SUPABASE_URL='https://esidmgramqcqgbdxrfrj.supabase.co';
+const SUPABASE_KEY='sb_publishable_t3UnjmJlv78GIP8fOGOemQ_GRqZNyMk';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let map=null, markers=[], settlements=[];
+const roleNames={admin:'מנהל מערכת',editor:'עורך',viewer:'צופה'};
+function showLogin(message='',kind='notice'){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('loginMessage').className=kind;$('loginMessage').textContent=message}
+function showApp(user,profile){$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=user.email;$('userRole').textContent=roleNames[profile.role]||profile.role;$('roleKpi').textContent=roleNames[profile.role]||profile.role}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderRows(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+escapeHtml(p.osm_place_type||'—')+'</td></tr>').join(''):'<tr><td colspan="3">אין עדיין נתונים להצגה.</td></tr>'}
+function renderMap(rows){if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map)}markers.forEach(m=>m.remove());markers=[];const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#315b86',fillColor:'#4f91c8',fillOpacity:.7,weight:1}).addTo(map);m.bindPopup('<b>'+escapeHtml(p.name)+'</b><br>אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL'));markers.push(m);bounds.push([p.latitude,p.longitude])});if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});else map.setView([31.5,35.1],7);setTimeout(()=>map.invalidateSize(),100)}
+async function loadData(){ $('dataMessage').textContent='';const {data,error}=await db.from('settlements').select('id,name,population_total,osm_place_type,longitude,latitude').order('name');if(error){$('dataMessage').textContent='שגיאה בטעינת הנתונים: '+error.message;return}settlements=data||[];$('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');renderRows(settlements);renderMap(settlements);if(!settlements.length)$('dataMessage').textContent='ההתחברות פעילה. מסד הנתונים עדיין לא אוכלס ברשומות יישובים.'}
+async function checkSession(session){if(!session){showLogin();return}const {data,error}=await db.from('user_profiles').select('display_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.is_active){await db.auth.signOut();showLogin('החשבון עדיין לא קיבל הרשאה למערכת. יש לפנות למנהל.','error');return}showApp(session.user,data);await loadData()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;$('loginMessage').textContent='שולח קישור התחברות...';const {error}=await db.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:window.location.origin}});btn.disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='לא ניתן לשלוח קישור: '+error.message}else{$('loginMessage').className='notice success';$('loginMessage').textContent='אם הכתובת מורשית במערכת, נשלח אליה קישור התחברות. בדקו גם בתיקיית הספאם.'}});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
+$('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name).toLowerCase().includes(q));renderRows(rows);renderMap(rows)});
+db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>checkSession(session),0)});
+db.auth.getSession().then(({data})=>checkSession(data.session));
+</script>
+</body></html>
