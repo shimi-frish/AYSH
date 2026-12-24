@@ -52,7 +52,7 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 .profile-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .profile-record{border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}
 .profile-record h4{margin:0 0 9px;font-size:14px;color:#234761}
-.profile-record p{margin:0;line-height:1.75;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-record p{margin:0;line-height:1.75;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.record-more{margin-top:9px;font-size:12px;color:#28618a}.record-more summary{cursor:pointer;font-weight:700}.record-more p{margin-top:8px;color:var(--ink)}
 .profile-record .record-meta{font-size:11px;color:var(--muted);margin-bottom:6px}
 .profile-attrs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .profile-attr{font-size:11px;color:#426078;background:#edf3f7;border-radius:30px;padding:6px 9px}
@@ -131,9 +131,12 @@ function safeContentHtml(value){
  return '<p>'+esc(valueText(value))+'</p>';
 }
 function recordCard(d){
- const content=d.content||{};
- const text=content.text;
- const body=text!==undefined?safeContentHtml(text):safeContentHtml(content);
+ const content=d.content||{},text=content.text;
+ let body='';
+ if(typeof text==='string'){
+  const trimmed=text.trim(),limit=260,short=trimmed.length>limit?trimmed.slice(0,limit).trim()+'…':trimmed;
+  body='<p>'+esc(short)+'</p>'+(trimmed.length>limit?'<details class="record-more"><summary>הצג את התיאור המלא</summary><p>'+esc(trimmed)+'</p></details>':'');
+ }else body=safeContentHtml(content);
  return '<article class="profile-record"><div class="record-meta">'+esc(labels[d.category]||d.category)+'</div><h4>'+esc(d.title||labels[d.category]||'מידע נוסף')+'</h4>'+body+'</article>';
 }
 function demographicPanel(content){
