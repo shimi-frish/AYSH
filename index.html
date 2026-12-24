@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AYSH | מערכת מידע גאוגרפית</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <style>
 :root{--navy:#142d46;--blue:#28618a;--cyan:#49a6b8;--bg:#f3f6f9;--line:#dce5ed;--muted:#64748b;--ink:#182638;--soft:#eaf1f6}
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
@@ -84,7 +84,7 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 <div class="kpis"><div class="card kpi"><div class="label">יישובים במאגר</div><strong id="count">—</strong><small>רשומות יישובים</small></div><div class="card kpi"><div class="label">אוכלוסייה מצטברת</div><strong id="population">—</strong><small>לפי הנתונים שהוזנו</small></div><div class="card kpi"><div class="label">רשומות מידע מפורט</div><strong id="detailCount">—</strong><small>נתונים לפי תחומים</small></div><div class="card kpi"><div class="label">מקורות מידע</div><strong id="sourceCount">—</strong><small>אסמכתאות מתועדות</small></div></div>
 <div class="grid2"><div class="panel"><h3 class="section-title">פיזור גאוגרפי</h3><div id="overviewMap" style="height:350px;border-radius:9px"></div></div><div class="panel"><h3 class="section-title">תחומי המידע במערכת</h3><div class="category-grid" style="grid-template-columns:1fr 1fr"><div class="category">♙<strong>דמוגרפיה</strong><p>אוכלוסייה ומאפיינים חברתיים</p></div><div class="category">↗<strong>כלכלה</strong><p>תעסוקה ופעילות כלכלית</p></div><div class="category">⌂<strong>תשתיות</strong><p>מים, חשמל, ביוב ותחבורה</p></div><div class="category">✚<strong>שירותים</strong><p>בריאות, חינוך ושירותים ציבוריים</p></div><div class="category">◇<strong>מורשת ומשאבים</strong><p>אתרים ומשאבי טבע</p></div><div class="category">▧<strong>מקורות</strong><p>תיעוד, אסמכתאות ואיכות נתונים</p></div></div></div></div>
 <div id="overviewMessage" class="empty" style="margin-top:15px"></div></section>
-<section class="page" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
+<section class="page" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div id="mapStatus" class="map-note" aria-live="polite">טוען מפה…</div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
 <section class="page hidden" id="page-settlements"><div class="pagehead"><div><h2>מאגר היישובים</h2><p>חיפוש, סינון ועיון בפרטי היישובים</p></div></div><div class="panel"><div class="toolbar"><input id="settlementSearch" placeholder="חיפוש לפי שם יישוב"><select id="placeFilter"><option value="">כל סוגי היישובים</option></select></div><div class="table-wrap"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th><th>קואורדינטות</th><th>רשומות מידע</th></tr></thead><tbody id="settlementRows"><tr><td colspan="5">טוען...</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="page-demography"><div class="pagehead"><div><h2>דמוגרפיה וחברה</h2><p>נתונים דמוגרפיים ומאפיינים חברתיים לפי יישוב</p></div></div><div class="panel"><div class="toolbar"><input id="demoSearch" placeholder="חיפוש יישוב"><select id="demoCategory"><option value="">כל תתי התחומים</option></select></div><div id="demoContent" class="empty">טוען נתונים...</div></div></section>
 <section class="page hidden" id="page-economy"><div class="pagehead"><div><h2>כלכלה ותעסוקה</h2><p>מאפייני פעילות כלכלית, תעסוקה ומקורות פרנסה</p></div></div><div class="panel"><div id="economyContent" class="empty">טוען נתונים...</div></div></section>
@@ -94,12 +94,29 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 </div></div></section>
 </main>
 <div class="modal" id="detailModal"><div class="modalbox"><div class="modalhead"><div><h2 id="detailTitle" style="margin:0 0 5px">כרטיס יישוב</h2><div id="detailSub" class="notice"></div></div><button class="close" id="closeDetail">סגירה ✕</button></div><div id="detailBody" style="margin-top:18px"></div></div></div>
-<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 const SUPABASE_URL='https://esidmgramqcqgbdxrfrj.supabase.co',SUPABASE_KEY='sb_publishable_t3UnjmJlv78GIP8fOGOemQ_GRqZNyMk';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let settlements=[],details=[],sources=[],map=null,overviewMap=null,markers=[];
 const roleNames={admin:'מנהל מערכת',editor:'עורך',viewer:'צופה'};
+let leafletLoadPromise=null;
+function ensureLeaflet(){
+ if(window.L)return Promise.resolve(true);
+ if(leafletLoadPromise)return leafletLoadPromise;
+ leafletLoadPromise=new Promise(resolve=>{
+  const urls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'];
+  let index=0;
+  const tryNext=()=>{
+   if(window.L){resolve(true);return}
+   if(index>=urls.length){resolve(false);return}
+   const script=document.createElement('script');script.src=urls[index++];script.onload=()=>resolve(!!window.L);script.onerror=tryNext;document.head.appendChild(script);
+  };
+  tryNext();
+ });
+ return leafletLoadPromise;
+}
+
 let recoveryMode=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
 const labels={demography:'דמוגרפיה וחברה',population:'אוכלוסייה',economy:'כלכלה ותעסוקה',employment:'תעסוקה',infrastructure:'תשתיות',services:'שירותים ציבוריים',health:'בריאות',education:'חינוך',heritage:'היסטוריה ומורשת',resources:'משאבים',clans:'מאפיינים חברתיים',other:'מידע נוסף'};
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -225,9 +242,22 @@ function setupMap(id){
  const el=$(id);
  if(!el)return null;
  if(el._map)return el._map;
- if(!window.L){el.innerHTML='<div class="empty">רכיב המפה לא נטען. יש לרענן את הדף או לבדוק את החיבור לרשת.</div>';return null}
- const m=L.map(el,{scrollWheelZoom:true,preferCanvas:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19, crossOrigin:true}).addTo(m);
+ if(!window.L){el.innerHTML='<div class="empty">רכיב המפה עדיין נטען…</div>';return null}
+ const m=L.map(el,{scrollWheelZoom:true,preferCanvas:true,zoomControl:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
+ const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'});
+ const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+ let fallbackUsed=false,errors=0;
+ carto.addTo(m);
+ carto.on('tileerror',()=>{
+  errors++;
+  if(errors>=3&&!fallbackUsed){
+   fallbackUsed=true;
+   if(m.hasLayer(carto))m.removeLayer(carto);
+   osm.addTo(m);
+   if($('mapStatus'))$('mapStatus').textContent='עברנו אוטומטית לשכבת מפה חלופית.';
+  }
+ });
+ osm.on('tileerror',()=>{if($('mapStatus'))$('mapStatus').textContent='שכבת המפה אינה זמינה כרגע. סמני היישובים עשויים עדיין להופיע.'});
  el._map=m;
  m.whenReady(()=>requestAnimationFrame(()=>m.invalidateSize({pan:false})));
  return m;
@@ -244,12 +274,16 @@ const cats=[...new Set(details.map(d=>d.category).filter(Boolean))];$('demoCateg
 renderTable(settlements);
 $('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
 renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
-map=setupMap('map');
 const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
 $('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
-requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}));
+if($('mapStatus'))$('mapStatus').textContent='מאתחל את המפה…';
+ensureLeaflet().then(ok=>{
+ if(!ok){if($('map'))$('map').innerHTML='<div class="empty">לא ניתן לטעון את ספריית המפה. בדוק חיבור לרשת ונסה לרענן.</div>';if($('mapStatus'))$('mapStatus').textContent='טעינת רכיב המפה נכשלה גם לאחר ניסיון משרת חלופי.';return}
+ map=setupMap('map');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements);if($('mapStatus'))$('mapStatus').textContent='המפה נטענה. ניתן לבחור יישוב לפתיחת הכרטיס.'}}));
+});
 }
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}}))}}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)ensureLeaflet().then(ok=>{if(ok){map=setupMap('map');requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}});else requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
 $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
