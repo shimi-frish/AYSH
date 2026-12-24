@@ -2,133 +2,108 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AYSH – מערכת מידע גאוגרפית</title>
+<title>AYSH | מערכת מידע גאוגרפית</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--navy:#17324d;--blue:#315b86;--bg:#f3f6f9;--line:#dce4ec}
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:#1f2937}
-header{background:var(--navy);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0 0 7px;font-size:25px}.sub{opacity:.85;font-size:14px}
-.wrap{max-width:1440px;margin:auto;padding:18px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #132b4310}
-.login{max-width:460px;margin:7vh auto;padding:28px}.login h2{margin-top:0}
-input,button{font:inherit;border-radius:8px;padding:12px;border:1px solid #cbd5e1}
-input{width:100%;margin:8px 0 14px}button{background:var(--blue);color:#fff;border:0;cursor:pointer;font-weight:bold}button:disabled{opacity:.55;cursor:wait}
-.notice{font-size:14px;line-height:1.6;color:#475569}.error{color:#b42318}.success{color:#067647}
-.hidden{display:none!important}.top-actions{display:flex;align-items:center;gap:12px}.top-actions button{padding:9px 14px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kpi{font-size:28px;font-weight:bold;margin-top:8px}
-#map{height:650px;border-radius:9px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:320px;margin:0}
-table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}th{background:#f8fafc}
-.note{font-size:13px;color:#64748b;line-height:1.6}
-@media(max-width:760px){.cards{grid-template-columns:1fr}#map{height:500px}header{padding:18px}.wrap{padding:10px}}
+:root{--navy:#142d46;--blue:#28618a;--cyan:#49a6b8;--bg:#f3f6f9;--line:#dce5ed;--muted:#64748b;--ink:#182638;--soft:#eaf1f6}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
+header{background:linear-gradient(110deg,#142d46,#234f70);color:white;padding:17px 26px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border:1px solid #ffffff55;border-radius:12px;display:grid;place-items:center;font-weight:bold;font-size:19px;color:#a8e1e6}.brand h1{font-size:21px;margin:0 0 4px}.sub{font-size:12px;color:#d5e4ee}
+.top-actions{display:flex;gap:12px;align-items:center;font-size:13px}.top-actions button,.btn{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 15px;font-weight:700}.top-actions button{background:#ffffff1c;border:1px solid #ffffff44}
+.wrap{max-width:1600px;margin:auto;padding:20px}.panel,.card{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #132b4308}.login{max-width:460px;margin:8vh auto;padding:28px}.login h2{margin-top:0}
+input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:white;color:var(--ink)}.login input{width:100%;margin:8px 0 15px}label{font-size:13px;font-weight:700}
+.hidden{display:none!important}.notice{font-size:13px;line-height:1.6;color:var(--muted)}.error{color:#b42318}.success{color:#067647}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:18px}.sidebar{align-self:start;position:sticky;top:14px;background:white;border:1px solid var(--line);border-radius:13px;padding:10px}.navbtn{width:100%;display:flex;gap:10px;align-items:center;text-align:right;background:transparent;border:0;border-radius:8px;padding:12px;color:#43566a;margin:2px 0}.navbtn.active{background:#eaf2f8;color:#17486c;font-weight:bold}.navicon{width:23px;text-align:center;font-size:17px}.main{min-width:0}.pagehead{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 17px}.pagehead h2{margin:0 0 5px;font-size:23px}.pagehead p{margin:0;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.kpi{padding:17px}.kpi .label{font-size:12px;color:var(--muted)}.kpi strong{display:block;font-size:27px;margin-top:9px;color:#183e5b}.kpi small{display:block;color:#8493a1;margin-top:5px;font-size:11px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.section-title{font-size:16px;margin:0 0 13px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.toolbar input{min-width:190px;flex:1}.toolbar select{min-width:150px}
+#map{height:570px;border-radius:10px;z-index:1}.map-note{font-size:11px;color:var(--muted);margin-top:9px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f6f9fb;color:#516274;position:sticky;top:0}tbody tr:hover{background:#f5f9fc}tbody tr{cursor:pointer}
+.pill{display:inline-block;border-radius:30px;background:#edf3f7;color:#426078;padding:4px 8px;font-size:11px}.empty{padding:25px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:9px;font-size:13px;line-height:1.7}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{border:1px solid var(--line);border-radius:9px;padding:11px}.field span{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.field b{font-size:14px;overflow-wrap:anywhere}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.category{border:1px solid var(--line);border-radius:11px;padding:15px;min-height:105px}.category strong{display:block;margin:8px 0 5px}.category p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.modal{position:fixed;inset:0;background:#0d203b88;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{width:min(900px,100%);max-height:90vh;overflow:auto;background:white;border-radius:14px;padding:22px}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.close{background:#edf2f6;border:0;border-radius:8px;padding:8px 12px}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:13px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto}.navbtn{min-width:max-content;width:auto}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.category-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:10px}.kpis{grid-template-columns:1fr 1fr}.kpi strong{font-size:22px}.detail-grid,.category-grid{grid-template-columns:1fr}header{padding:14px}.brand h1{font-size:17px}}
 </style>
 </head>
 <body>
-<header><div><h1>AYSH | מערכת מידע גאוגרפית</h1><div class="sub">מאגר יישובים, שכבות מידע וניתוח מרחבי</div></div><div class="top-actions hidden" id="userBar"><span id="userEmail"></span><span id="userRole"></span><button id="logoutBtn">התנתקות</button></div></header>
+<header><div class="brand"><div class="mark">A</div><div><h1>AYSH | מערכת מידע גאוגרפית</h1><div class="sub">מאגר יישובים · נתונים רב־תחומיים · ניתוח מרחבי</div></div></div><div class="top-actions hidden" id="userBar"><span id="userEmail"></span><span id="userRole"></span><button id="logoutBtn">התנתקות</button></div></header>
 <main class="wrap">
-<section class="panel login" id="loginPanel">
-<h2>כניסה למערכת</h2><p class="notice">הגישה מיועדת למשתמשים שהוזמנו ואושרו על ידי מנהלי המערכת.</p>
-<form id="loginForm">
-<label for="email">שם משתמש (כתובת דוא״ל)</label>
-<input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
-<label for="password">סיסמה</label>
-<input id="password" type="password" autocomplete="current-password" required placeholder="הזנת סיסמה">
-<button id="loginBtn" type="submit">כניסה למערכת</button>
-</form>
-<p id="loginMessage" class="notice" aria-live="polite"></p>
-<p class="note">הכניסה מתבצעת באמצעות שם משתמש וסיסמה. אין הרשמה עצמית למערכת.</p>
-</section>
-<section class="panel login hidden" id="resetPanel">
-<h2>הגדרת סיסמה חדשה</h2>
-<p class="notice">קישור השחזור אומת. בחר סיסמה חדשה לחשבון AYSH.</p>
-<form id="resetForm">
-<label for="newPassword">סיסמה חדשה</label>
-<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="לפחות 8 תווים">
-<label for="confirmPassword">אימות סיסמה חדשה</label>
-<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="הקלד שוב את הסיסמה">
-<button id="resetBtn" type="submit">שמירת סיסמה חדשה</button>
-</form>
-<p id="resetMessage" class="notice" aria-live="polite"></p>
-</section>
-<section id="appPanel" class="hidden">
-<div class="cards">
-<div class="card">יישובים במאגר<div class="kpi" id="count">—</div></div>
-<div class="card">אוכלוסייה מצטברת<div class="kpi" id="population">—</div></div>
-<div class="card">הרשאה<div class="kpi" id="roleKpi">—</div></div>
-</div>
-<section class="panel"><div class="toolbar"><h2 style="margin:0">מפת היישובים</h2><input id="search" type="search" placeholder="חיפוש יישוב..."></div><div id="map"></div><p class="note">המיקומים הם מרכזי יישובים כלליים בלבד. נתוני האוכלוסייה טרם אומתו מול מקור סטטיסטי חיצוני. © OpenStreetMap contributors.</p></section>
-<section class="panel"><h2>יישובים במאגר</h2><div style="overflow:auto"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th></tr></thead><tbody id="settlementRows"><tr><td colspan="3">טוען נתונים...</td></tr></tbody></table></div></section>
-<p id="dataMessage" class="note"></p>
-</section>
+<section class="panel login" id="loginPanel"><h2>כניסה למערכת</h2><p class="notice">הגישה מיועדת למשתמשים שהוזמנו ואושרו על ידי מנהלי המערכת.</p><form id="loginForm"><label for="email">כתובת דוא״ל</label><input id="email" type="email" autocomplete="username" required><label for="password">סיסמה</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginBtn">כניסה למערכת</button></form><p id="loginMessage" class="notice" aria-live="polite"></p><p class="note">אין הרשמה עצמית למערכת.</p></section>
+<section class="panel login hidden" id="resetPanel"><h2>הגדרת סיסמה חדשה</h2><p class="notice">בחר סיסמה חדשה לחשבון AYSH.</p><form id="resetForm"><label for="newPassword">סיסמה חדשה</label><input id="newPassword" type="password" minlength="8" required><label for="confirmPassword">אימות סיסמה</label><input id="confirmPassword" type="password" minlength="8" required><button class="btn" id="resetBtn">שמירת סיסמה</button></form><p id="resetMessage" class="notice"></p></section>
+<section id="appPanel" class="hidden"><div class="layout">
+<aside class="sidebar">
+<button class="navbtn active" data-page="overview"><span class="navicon">▦</span>סקירה כללית</button>
+<button class="navbtn" data-page="map"><span class="navicon">⌖</span>מפה אינטראקטיבית</button>
+<button class="navbtn" data-page="settlements"><span class="navicon">▤</span>מאגר יישובים</button>
+<button class="navbtn" data-page="demography"><span class="navicon">♙</span>דמוגרפיה וחברה</button>
+<button class="navbtn" data-page="economy"><span class="navicon">↗</span>כלכלה ותעסוקה</button>
+<button class="navbtn" data-page="infrastructure"><span class="navicon">⌂</span>תשתיות ושירותים</button>
+<button class="navbtn" data-page="heritage"><span class="navicon">◇</span>היסטוריה ומשאבים</button>
+<button class="navbtn" data-page="sources"><span class="navicon">▧</span>מקורות ואיכות מידע</button>
+</aside>
+<div class="main">
+<section class="page" id="page-overview"><div class="pagehead"><div><h2>סקירה כללית</h2><p>תמונת מצב של המאגר והמידע הזמין במערכת</p></div></div>
+<div class="kpis"><div class="card kpi"><div class="label">יישובים במאגר</div><strong id="count">—</strong><small>רשומות יישובים</small></div><div class="card kpi"><div class="label">אוכלוסייה מצטברת</div><strong id="population">—</strong><small>לפי הנתונים שהוזנו</small></div><div class="card kpi"><div class="label">רשומות מידע מפורט</div><strong id="detailCount">—</strong><small>נתונים לפי תחומים</small></div><div class="card kpi"><div class="label">מקורות מידע</div><strong id="sourceCount">—</strong><small>אסמכתאות מתועדות</small></div></div>
+<div class="grid2"><div class="panel"><h3 class="section-title">פיזור גאוגרפי</h3><div id="overviewMap" style="height:350px;border-radius:9px"></div></div><div class="panel"><h3 class="section-title">תחומי המידע במערכת</h3><div class="category-grid" style="grid-template-columns:1fr 1fr"><div class="category">♙<strong>דמוגרפיה</strong><p>אוכלוסייה ומאפיינים חברתיים</p></div><div class="category">↗<strong>כלכלה</strong><p>תעסוקה ופעילות כלכלית</p></div><div class="category">⌂<strong>תשתיות</strong><p>מים, חשמל, ביוב ותחבורה</p></div><div class="category">✚<strong>שירותים</strong><p>בריאות, חינוך ושירותים ציבוריים</p></div><div class="category">◇<strong>מורשת ומשאבים</strong><p>אתרים ומשאבי טבע</p></div><div class="category">▧<strong>מקורות</strong><p>תיעוד, אסמכתאות ואיכות נתונים</p></div></div></div></div>
+<div id="overviewMessage" class="empty" style="margin-top:15px"></div></section>
+<section class="page hidden" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
+<section class="page hidden" id="page-settlements"><div class="pagehead"><div><h2>מאגר היישובים</h2><p>חיפוש, סינון ועיון בפרטי היישובים</p></div></div><div class="panel"><div class="toolbar"><input id="settlementSearch" placeholder="חיפוש לפי שם יישוב"><select id="placeFilter"><option value="">כל סוגי היישובים</option></select></div><div class="table-wrap"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th><th>קואורדינטות</th><th>רשומות מידע</th></tr></thead><tbody id="settlementRows"><tr><td colspan="5">טוען...</td></tr></tbody></table></div></div></section>
+<section class="page hidden" id="page-demography"><div class="pagehead"><div><h2>דמוגרפיה וחברה</h2><p>נתונים דמוגרפיים ומאפיינים חברתיים לפי יישוב</p></div></div><div class="panel"><div class="toolbar"><input id="demoSearch" placeholder="חיפוש יישוב"><select id="demoCategory"><option value="">כל תתי התחומים</option></select></div><div id="demoContent" class="empty">טוען נתונים...</div></div></section>
+<section class="page hidden" id="page-economy"><div class="pagehead"><div><h2>כלכלה ותעסוקה</h2><p>מאפייני פעילות כלכלית, תעסוקה ומקורות פרנסה</p></div></div><div class="panel"><div id="economyContent" class="empty">טוען נתונים...</div></div></section>
+<section class="page hidden" id="page-infrastructure"><div class="pagehead"><div><h2>תשתיות ושירותים</h2><p>תשתיות פיזיות ושירותים ציבוריים</p></div></div><div class="panel"><div id="infraContent" class="empty">טוען נתונים...</div></div></section>
+<section class="page hidden" id="page-heritage"><div class="pagehead"><div><h2>היסטוריה ומשאבים</h2><p>אתרי מורשת, מאפיינים היסטוריים ומשאבים מקומיים</p></div></div><div class="panel"><div id="heritageContent" class="empty">טוען נתונים...</div></div></section>
+<section class="page hidden" id="page-sources"><div class="pagehead"><div><h2>מקורות ואיכות מידע</h2><p>תיעוד מקור הנתון, מסמכים, עמודים והערות איכות</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>מקור</th><th>מסמך</th><th>עמוד / הפניה</th><th>סוג</th><th>הערת איכות</th></tr></thead><tbody id="sourceRows"><tr><td colspan="5">טוען...</td></tr></tbody></table></div></div></section>
+</div></div></section>
 </main>
-<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div class="modal" id="detailModal"><div class="modalbox"><div class="modalhead"><div><h2 id="detailTitle" style="margin:0 0 5px">כרטיס יישוב</h2><div id="detailSub" class="notice"></div></div><button class="close" id="closeDetail">סגירה ✕</button></div><div id="detailBody" style="margin-top:18px"></div></div></div>
+<script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const SUPABASE_URL='https://esidmgramqcqgbdxrfrj.supabase.co';
-const SUPABASE_KEY='sb_publishable_t3UnjmJlv78GIP8fOGOemQ_GRqZNyMk';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-let map=null, markers=[], settlements=[];
+const SUPABASE_URL='https://esidmgramqcqgbdxrfrj.supabase.co',SUPABASE_KEY='sb_publishable_t3UnjmJlv78GIP8fOGOemQ_GRqZNyMk';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+let settlements=[],details=[],sources=[],map=null,overviewMap=null,markers=[];
 const roleNames={admin:'מנהל מערכת',editor:'עורך',viewer:'צופה'};
-let recoveryMode = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
-function showLogin(message='',kind='notice'){$('loginPanel').classList.remove('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('loginMessage').className=kind;$('loginMessage').textContent=message}
-function showReset(message='',kind='notice'){$('loginPanel').classList.add('hidden');$('resetPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('resetMessage').className=kind;$('resetMessage').textContent=message}
-function showApp(user,profile){$('loginPanel').classList.add('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=user.email;$('userRole').textContent=roleNames[profile.role]||profile.role;$('roleKpi').textContent=roleNames[profile.role]||profile.role}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderRows(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+escapeHtml(p.osm_place_type||'—')+'</td></tr>').join(''):'<tr><td colspan="3">אין עדיין נתונים להצגה.</td></tr>'}
-function renderMap(rows){if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map)}markers.forEach(m=>m.remove());markers=[];const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#315b86',fillColor:'#4f91c8',fillOpacity:.7,weight:1}).addTo(map);m.bindPopup('<b>'+escapeHtml(p.name)+'</b><br>אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL'));markers.push(m);bounds.push([p.latitude,p.longitude])});if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});else map.setView([31.5,35.1],7);setTimeout(()=>map.invalidateSize(),100)}
-async function loadData(){ $('dataMessage').textContent='';const {data,error}=await db.from('settlements').select('id,name,population_total,osm_place_type,longitude,latitude').order('name');if(error){$('dataMessage').textContent='שגיאה בטעינת הנתונים: '+error.message;return}settlements=data||[];$('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');renderRows(settlements);renderMap(settlements);if(!settlements.length)$('dataMessage').textContent='ההתחברות פעילה. מסד הנתונים עדיין לא אוכלס ברשומות יישובים.'}
-async function checkSession(session){if(!session){showLogin();return}const {data,error}=await db.from('user_profiles').select('display_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.is_active){await db.auth.signOut();showLogin('החשבון עדיין לא קיבל הרשאה למערכת. יש לפנות למנהל.','error');return}showApp(session.user,data);await loadData()}
-$('loginForm').addEventListener('submit',async e=>{
-e.preventDefault();
-const btn=$('loginBtn');
-btn.disabled=true;
-$('loginMessage').className='notice';
-$('loginMessage').textContent='בודק פרטי התחברות...';
-try{
-const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-if(error){
-$('loginMessage').className='notice error';
-$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה. בדקו את שם המשתמש והסיסמה.';
-}else{
-$('password').value='';
-$('loginMessage').className='notice success';
-$('loginMessage').textContent='התחברת בהצלחה. טוען את המערכת...';
+let recoveryMode=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
+const labels={demography:'דמוגרפיה וחברה',population:'אוכלוסייה',economy:'כלכלה ותעסוקה',employment:'תעסוקה',infrastructure:'תשתיות',services:'שירותים ציבוריים',health:'בריאות',education:'חינוך',heritage:'היסטוריה ומורשת',resources:'משאבים',clans:'מאפיינים חברתיים',other:'מידע נוסף'};
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showLogin(msg='',kind='notice'){$('loginPanel').classList.remove('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('loginMessage').className='notice '+kind;$('loginMessage').textContent=msg}
+function showReset(msg='',kind='notice'){$('loginPanel').classList.add('hidden');$('resetPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('userBar').classList.add('hidden');$('resetMessage').className='notice '+kind;$('resetMessage').textContent=msg}
+function showApp(user,profile){$('loginPanel').classList.add('hidden');$('resetPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=user.email;$('userRole').textContent=roleNames[profile.role]||profile.role}
+function valueText(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v,null,2);return String(v)}
+function renderField(k,v){return '<div class="field"><span>'+esc(labels[k]||k)+'</span><b>'+esc(valueText(v))+'</b></div>'}
+function detailFor(id){return details.filter(d=>d.settlement_id===id)}
+function openDetail(p){const ds=detailFor(p.id);$('detailTitle').textContent=p.name;$('detailSub').textContent='אוכלוסייה: '+Number(p.population_total||0).toLocaleString('he-IL')+' · '+(p.osm_place_type||'סוג לא צוין');let html='<div class="detail-grid">'+renderField('name',p.name)+renderField('population_total',p.population_total)+renderField('osm_name',p.osm_name)+renderField('osm_id',p.osm_id)+renderField('longitude',p.longitude)+renderField('latitude',p.latitude)+renderField('data_status',p.data_status)+'</div>';if(p.summary)html+='<h3>תקציר</h3><p>'+esc(p.summary)+'</p>';html+='<h3 style="margin-top:22px">מידע לפי תחומים</h3>';if(!ds.length)html+='<div class="empty">לא הוזנו עדיין רשומות מידע מפורטות ליישוב זה. שדות המערכת מוכנים לקליטת המידע לאחר שחזור קובצי המקור.</div>';else html+=ds.map(d=>'<div class="field" style="margin:9px 0"><b>'+esc(labels[d.category]||d.category)+' · '+esc(d.title)+'</b><div style="white-space:pre-wrap;margin-top:8px;font-size:13px">'+esc(valueText(d.content))+'</div><div class="note">מקור: '+esc(d.source_reference||'לא צוין')+'</div></div>').join('');$('detailBody').innerHTML=html;$('detailModal').classList.add('open')}
+function filtered(q,category){return details.filter(d=>(!category||d.category===category)&&(!q||(settlements.find(p=>p.id===d.settlement_id)?.name||'').includes(q)||String(d.title||'').includes(q)))}
+function renderTable(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=>'<tr data-id="'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+Number(p.population_total||0).toLocaleString('he-IL')+'</td><td>'+esc(p.osm_place_type||'—')+'</td><td>'+((p.latitude&&p.longitude)?Number(p.latitude).toFixed(4)+', '+Number(p.longitude).toFixed(4):'—')+'</td><td><span class="pill">'+detailFor(p.id).length+'</span></td></tr>').join(''):'<tr><td colspan="5">לא נמצאו יישובים.</td></tr>';document.querySelectorAll('#settlementRows tr[data-id]').forEach(tr=>tr.addEventListener('click',()=>{const p=settlements.find(x=>x.id===tr.dataset.id);if(p)openDetail(p)}))}
+function mapMarkers(target,rows){if(!target)return;if(!target._loaded)return;target.eachLayer(layer=>{if(layer instanceof L.CircleMarker)target.removeLayer(layer)});const bounds=[];rows.forEach(p=>{if(p.latitude==null||p.longitude==null)return;const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#28618a',fillColor:'#49a6b8',fillOpacity:.8,weight:1}).addTo(target);m.bindTooltip(esc(p.name));m.on('click',()=>openDetail(p));bounds.push([p.latitude,p.longitude])});if(bounds.length)target.fitBounds(bounds,{padding:[20,20]});else target.setView([32.1,35.25],10)}
+function setupMap(id,small=false){if($(id)._map)return $(id)._map;const m=L.map(id);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(m);$(id)._map=m;return m}
+function renderCategory(containerId,category){const rows=details.filter(d=>category.includes(d.category));if(!rows.length){$(containerId).innerHTML='<div class="empty">אין כרגע נתונים בתחום זה במאגר. הממשק מוכן להציג את המידע לפי יישוב, קטגוריה ומקור ברגע שקובצי הנתונים ייטענו.</div>';return}$(containerId).innerHTML=rows.map(d=>{const p=settlements.find(x=>x.id===d.settlement_id);return '<div class="field" style="margin-bottom:9px"><span>'+esc(p?.name||'יישוב לא מזוהה')+' · '+esc(labels[d.category]||d.category)+'</span><b>'+esc(d.title)+'</b><div style="white-space:pre-wrap;margin-top:7px;font-size:13px">'+esc(valueText(d.content))+'</div><div class="note">מקור: '+esc(d.source_reference||'לא צוין')+'</div></div>'}).join('')}
+async function loadData(){
+const [a,b,c]=await Promise.all([db.from('settlements').select('*').order('name'),db.from('settlement_data').select('*').order('created_at',{ascending:false}),db.from('data_sources').select('*').order('created_at',{ascending:false})]);
+if(a.error){$('overviewMessage').textContent='שגיאה בטעינת היישובים: '+a.error.message;return}
+settlements=a.data||[];details=b.error?[]:(b.data||[]);sources=c.error?[]:(c.data||[]);
+$('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');$('detailCount').textContent=details.length.toLocaleString('he-IL');$('sourceCount').textContent=sources.length.toLocaleString('he-IL');
+$('overviewMessage').textContent=details.length?'נטענו '+details.length+' רשומות מידע מפורט ו-'+sources.length+' מקורות. בחר יישוב כדי לעיין בכרטיס המלא.':'המאגר כולל כרגע '+settlements.length+' יישובים, אך אין עדיין רשומות במאגר המידע המפורט או במאגר המקורות. לכן חלק מהתחומים מוצגים כממשק מוכן ללא נתונים. אין כאן נתונים מומצאים.';
+const places=[...new Set(settlements.map(p=>p.osm_place_type).filter(Boolean))];$('placeFilter').innerHTML='<option value="">כל סוגי היישובים</option>'+places.map(x=>'<option>'+esc(x)+'</option>').join('');
+const cats=[...new Set(details.map(d=>d.category).filter(Boolean))];$('demoCategory').innerHTML='<option value="">כל תתי התחומים</option>'+cats.map(x=>'<option value="'+esc(x)+'">'+esc(labels[x]||x)+'</option>').join('');
+renderTable(settlements);
+$('sourceRows').innerHTML=sources.length?sources.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+esc(s.document_name)+'</td><td>'+esc(s.page_reference)+'</td><td>'+esc(s.source_type)+'</td><td>'+esc(s.quality_note)+'</td></tr>').join(''):'<tr><td colspan="5">לא הוזנו מקורות מידע.</td></tr>';
+renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
+overviewMap=setupMap('overviewMap');mapMarkers(overviewMap,settlements);
 }
-}catch(err){
-$('loginMessage').className='notice error';
-$('loginMessage').textContent='אירעה שגיאה בעת ניסיון ההתחברות. נסו שוב.';
-}finally{btn.disabled=false;}
-});
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)map=setupMap('map');setTimeout(()=>{map.invalidateSize();mapMarkers(map,settlements)},80)}if(name==='overview'&&overviewMap)setTimeout(()=>overviewMap.invalidateSize(),80)}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
+$('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
+$('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();$('mapCount').textContent=settlements.filter(p=>p.name.toLowerCase().includes(q)).length+' יישובים';if(map)mapMarkers(map,settlements.filter(p=>p.name.toLowerCase().includes(q)))});
+$('demoSearch').addEventListener('input',()=>renderCategory('demoContent',['demography','population','clans']));
+$('demoCategory').addEventListener('change',()=>{const cat=$('demoCategory').value;renderCategory('demoContent',cat?[cat]:['demography','population','clans'])});
+$('closeDetail').addEventListener('click',()=>$('detailModal').classList.remove('open'));$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))$('detailModal').classList.remove('open')});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='בודק פרטי התחברות...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה.'}else $('password').value=''});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
-$('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name).toLowerCase().includes(q));renderRows(rows);renderMap(rows)});
-db.auth.onAuthStateChange((event,session)=>{
-if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showReset();return}
-if(recoveryMode && session){showReset();return}
-if(event==='INITIAL_SESSION' || event==='SIGNED_IN' || event==='SIGNED_OUT'){setTimeout(()=>checkSession(session),0)}
-});
-db.auth.getSession().then(({data,error})=>{
-if(recoveryMode){
-if(data.session)showReset();
-else showLogin('קישור השחזור אינו תקף או שפג תוקפו. בקש קישור חדש.','error');
-}else checkSession(data.session);
-});
-$('resetForm').addEventListener('submit',async e=>{
-e.preventDefault();
-const password=$('newPassword').value;
-const confirmation=$('confirmPassword').value;
-if(password.length<8){$('resetMessage').className='notice error';$('resetMessage').textContent='הסיסמה חייבת להכיל לפחות 8 תווים.';return}
-if(password!==confirmation){$('resetMessage').className='notice error';$('resetMessage').textContent='הסיסמאות אינן תואמות.';return}
-const btn=$('resetBtn');btn.disabled=true;$('resetMessage').className='notice';$('resetMessage').textContent='שומר את הסיסמה...';
-try{
-const {error}=await db.auth.updateUser({password});
-if(error){$('resetMessage').className='notice error';$('resetMessage').textContent='לא ניתן לעדכן את הסיסמה: '+error.message;return}
-recoveryMode=false;
-history.replaceState(null,document.title,location.pathname+location.search);
-await db.auth.signOut({scope:'local'});
-$('newPassword').value='';$('confirmPassword').value='';
-showLogin('הסיסמה עודכנה בהצלחה. כעת ניתן להתחבר באמצעות הסיסמה החדשה.','success');
-}catch(err){$('resetMessage').className='notice error';$('resetMessage').textContent='אירעה שגיאה בשמירת הסיסמה. נסה שוב.'}
-finally{btn.disabled=false}
-});
-</script>
-</body></html>
+async function checkSession(session){if(!session){showLogin();return}const {data,error}=await db.from('user_profiles').select('display_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!data||!data.is_active){await db.auth.signOut();showLogin('החשבון אינו מורשה למערכת.','error');return}showApp(session.user,data);await loadData()}
+db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showReset();return}if(recoveryMode&&session){showReset();return}if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>checkSession(session),0)});
+db.auth.getSession().then(({data})=>{if(recoveryMode){if(data.session)showReset();else showLogin('קישור השחזור אינו תקף או שפג תוקפו.','error')}else checkSession(data.session)});
+$('resetForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value;if(p.length<8||p!==$('confirmPassword').value){$('resetMessage').className='notice error';$('resetMessage').textContent=p.length<8?'הסיסמה חייבת להכיל לפחות 8 תווים.':'הסיסמאות אינן תואמות.';return}const {error}=await db.auth.updateUser({password:p});if(error){$('resetMessage').className='notice error';$('resetMessage').textContent='לא ניתן לעדכן את הסיסמה: '+error.message;return}recoveryMode=false;history.replaceState(null,document.title,location.pathname+location.search);await db.auth.signOut({scope:'local'});$('newPassword').value='';$('confirmPassword').value='';showLogin('הסיסמה עודכנה. כעת ניתן להתחבר.','success')});
+</script></body></html>
