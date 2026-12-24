@@ -249,7 +249,6 @@ function setupMap(id){
  if(!window.L){el.innerHTML='<div class="empty">רכיב המפה עדיין אינו זמין. נסה לרענן את הדף.</div>';return null}
  const m=L.map(el,{scrollWheelZoom:true,preferCanvas:true,zoomControl:true}).setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
  const providers=[
-  {name:'CARTO',layer:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'})},
   {name:'OpenStreetMap',layer:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})},
   {name:'Esri',layer:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})}
  ];
@@ -257,7 +256,7 @@ function setupMap(id){
  const setStatus=msg=>{if($('mapStatus'))$('mapStatus').textContent=msg};
  function startProvider(index){
   if(index>=providers.length){
-   setStatus('לא הצלחתי לטעון שכבת רקע מאף שרת מפות. בדוק חסימת רשת או VPN; ניתן לנסות לרענן.');
+   setStatus('שכבות הרקע אינן זמינות כרגע. בדוק חסימת רשת או VPN; סמני היישובים אמורים להישאר מוצגים.');
    return;
   }
   active=index;failures=0;baseLoaded=false;activeLayer=providers[index].layer;
