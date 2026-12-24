@@ -1,0 +1,986 @@
+{
+  "type": "FeatureCollection",
+  "name": "settlements_matched_osm",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "node/431932672",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2165768,
+          32.2729442
+        ]
+      },
+      "properties": {
+        "settlement_name": "אג'נסניא",
+        "osm_name": "איג'ניסיניא",
+        "osm_id": "node/431932672",
+        "osm_place_type": "village",
+        "population_total": 958,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432130104",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2761496,
+          32.1553786
+        ]
+      },
+      "properties": {
+        "settlement_name": "אודלה",
+        "osm_name": "אודלא",
+        "osm_id": "node/432130104",
+        "osm_place_type": "village",
+        "population_total": 1854,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265620025",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2002478,
+          32.2635581
+        ]
+      },
+      "properties": {
+        "settlement_name": "א-נאקורה",
+        "osm_name": "אל-נאקורה",
+        "osm_id": "way/265620025",
+        "osm_place_type": "village",
+        "population_total": 1874,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334185835",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.257951,
+          32.0845236
+        ]
+      },
+      "properties": {
+        "settlement_name": "א-סאויה",
+        "osm_name": "א-סאוויה",
+        "osm_id": "node/334185835",
+        "osm_place_type": "village",
+        "population_total": 6578,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432090371",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2500628,
+          32.1832213
+        ]
+      },
+      "properties": {
+        "settlement_name": "בורין",
+        "osm_name": "בורין",
+        "osm_id": "node/432090371",
+        "osm_place_type": "village",
+        "population_total": 6152,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265642951",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1913962,
+          32.299102
+        ]
+      },
+      "properties": {
+        "settlement_name": "בורקא",
+        "osm_name": "בורקה",
+        "osm_id": "way/265642951",
+        "osm_place_type": "village",
+        "population_total": 8582,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/333125954",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.165423,
+          32.3079017
+        ]
+      },
+      "properties": {
+        "settlement_name": "בזאריה",
+        "osm_name": "בזאריה",
+        "osm_id": "node/333125954",
+        "osm_place_type": "village",
+        "population_total": 3999,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432143107",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2106477,
+          32.2373743
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית איבא",
+        "osm_name": "בית איבא",
+        "osm_id": "node/432143107",
+        "osm_place_type": "village",
+        "population_total": 5637,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265642949",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.216837,
+          32.2919523
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית אמרין",
+        "osm_name": "בית אימרין",
+        "osm_id": "way/265642949",
+        "osm_place_type": "village",
+        "population_total": 5139,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332792443",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2856583,
+          32.142272
+        ]
+      },
+      "properties": {
+        "settlement_name": "ביתא",
+        "osm_name": "ביתא",
+        "osm_id": "node/332792443",
+        "osm_place_type": "town",
+        "population_total": 17594,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332779209",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3722001,
+          32.1918847
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית דג'ן",
+        "osm_name": "בית דג'ן",
+        "osm_id": "node/332779209",
+        "osm_place_type": "village",
+        "population_total": 8845,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/333125569",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2157305,
+          32.2302283
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית וזן",
+        "osm_name": "בית וזן",
+        "osm_id": "node/333125569",
+        "osm_place_type": "village",
+        "population_total": 2093,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334235507",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.4040409,
+          32.2390727
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית חסן",
+        "osm_name": "בית חסאן",
+        "osm_id": "node/334235507",
+        "osm_place_type": "village",
+        "population_total": 261,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332778921",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3349466,
+          32.1791437
+        ]
+      },
+      "properties": {
+        "settlement_name": "בית פוריק",
+        "osm_name": "בית פוריכ",
+        "osm_id": "node/332778921",
+        "osm_place_type": "town",
+        "population_total": 19765,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334181892",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3227164,
+          32.1018577
+        ]
+      },
+      "properties": {
+        "settlement_name": "ג'וריש",
+        "osm_name": "ג'וריש",
+        "osm_id": "node/334181892",
+        "osm_place_type": "village",
+        "population_total": 2632,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332780429",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2021585,
+          32.1317415
+        ]
+      },
+      "properties": {
+        "settlement_name": "ג'מעין",
+        "osm_name": "ג'מאעין",
+        "osm_id": "node/332780429",
+        "osm_place_type": "town",
+        "population_total": 11397,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334182967",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3661467,
+          32.0560404
+        ]
+      },
+      "properties": {
+        "settlement_name": "דומא",
+        "osm_name": "דומא",
+        "osm_id": "node/334182967",
+        "osm_place_type": "village",
+        "population_total": 3691,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334199375",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3218581,
+          32.2170991
+        ]
+      },
+      "properties": {
+        "settlement_name": "דיר אל חטב",
+        "osm_name": "דיר אל-חטב",
+        "osm_id": "node/334199375",
+        "osm_place_type": "village",
+        "population_total": 3967,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265911644",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1887995,
+          32.2535788
+        ]
+      },
+      "properties": {
+        "settlement_name": "דיר שרף",
+        "osm_name": "דיר שרף",
+        "osm_id": "way/265911644",
+        "osm_place_type": "village",
+        "population_total": 5636,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/333125118",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2269287,
+          32.2462845
+        ]
+      },
+      "properties": {
+        "settlement_name": "זוואתא",
+        "osm_name": "זאואתא",
+        "osm_id": "node/333125118",
+        "osm_place_type": "village",
+        "population_total": 3099,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332780054",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2571332,
+          32.1521357
+        ]
+      },
+      "properties": {
+        "settlement_name": "חווארה",
+        "osm_name": "חוארה",
+        "osm_id": "node/332780054",
+        "osm_place_type": "village",
+        "population_total": 11596,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334218812",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2953012,
+          32.2706865
+        ]
+      },
+      "properties": {
+        "settlement_name": "טלוזה",
+        "osm_name": "טלוזה",
+        "osm_id": "node/334218812",
+        "osm_place_type": "village",
+        "population_total": 11017,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334218985",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2782292,
+          32.2965157
+        ]
+      },
+      "properties": {
+        "settlement_name": "יאציד",
+        "osm_name": "יאסיד",
+        "osm_id": "node/334218985",
+        "osm_place_type": "village",
+        "population_total": 4252,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334184663",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2693297,
+          32.1091282
+        ]
+      },
+      "properties": {
+        "settlement_name": "יתמא",
+        "osm_name": "יתמא",
+        "osm_id": "node/334184663",
+        "osm_place_type": "village",
+        "population_total": 5360,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432005635",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2757938,
+          32.1913027
+        ]
+      },
+      "properties": {
+        "settlement_name": "כפר קליל",
+        "osm_name": "כפר קליל",
+        "osm_id": "node/432005635",
+        "osm_place_type": "village",
+        "population_total": 5300,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432068943",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2312524,
+          32.185572
+        ]
+      },
+      "properties": {
+        "settlement_name": "מאדמא",
+        "osm_name": "מאדמא",
+        "osm_id": "node/432068943",
+        "osm_place_type": "village",
+        "population_total": 3039,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334181776",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3633272,
+          32.083629
+        ]
+      },
+      "properties": {
+        "settlement_name": "מג'דל בני פאדל",
+        "osm_name": "מג׳דל בני פאדל",
+        "osm_id": "node/334181776",
+        "osm_place_type": "village",
+        "population_total": 4581,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432112066",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2200711,
+          32.2832885
+        ]
+      },
+      "properties": {
+        "settlement_name": "ניצף ג'בייל",
+        "osm_name": "נסף ג'ביל",
+        "osm_id": "node/432112066",
+        "osm_place_type": "village",
+        "population_total": 826,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334199100",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3330962,
+          32.20914
+        ]
+      },
+      "properties": {
+        "settlement_name": "סאלם",
+        "osm_name": "סאלם",
+        "osm_id": "node/334199100",
+        "osm_place_type": "village",
+        "population_total": 8544,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432172454",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1952115,
+          32.2758129
+        ]
+      },
+      "properties": {
+        "settlement_name": "סבסטיה",
+        "osm_name": "סבסטיה",
+        "osm_id": "node/432172454",
+        "osm_place_type": "village",
+        "population_total": 5855,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332792579",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2857681,
+          32.1616248
+        ]
+      },
+      "properties": {
+        "settlement_name": "עוורתא",
+        "osm_name": "עוורתא",
+        "osm_id": "node/332792579",
+        "osm_place_type": "village",
+        "population_total": 11761,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334180777",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3105767,
+          32.1251339
+        ]
+      },
+      "properties": {
+        "settlement_name": "עוצרין",
+        "osm_name": "אוסרין",
+        "osm_id": "node/334180777",
+        "osm_place_type": "village",
+        "population_total": 2815,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/431998857",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2253474,
+          32.1593957
+        ]
+      },
+      "properties": {
+        "settlement_name": "עוריף",
+        "osm_name": "עוריף",
+        "osm_id": "node/431998857",
+        "osm_place_type": "village",
+        "population_total": 6117,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334199681",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3100134,
+          32.2226177
+        ]
+      },
+      "properties": {
+        "settlement_name": "עזמוט",
+        "osm_name": "עזמוט",
+        "osm_id": "node/334199681",
+        "osm_place_type": "village",
+        "population_total": 4817,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/431977732",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2455342,
+          32.148139
+        ]
+      },
+      "properties": {
+        "settlement_name": "עינאבוס",
+        "osm_name": "עינאבוס",
+        "osm_id": "node/431977732",
+        "osm_place_type": "village",
+        "population_total": 3916,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/431940001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2159336,
+          32.1791473
+        ]
+      },
+      "properties": {
+        "settlement_name": "עצירה קבאליה",
+        "osm_name": "עסירה אל-קבליה",
+        "osm_id": "node/431940001",
+        "osm_place_type": "village",
+        "population_total": 4273,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332792378",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2673868,
+          32.2515112
+        ]
+      },
+      "properties": {
+        "settlement_name": "עצירה שמאליה",
+        "osm_name": "עסירה א-שמאליה",
+        "osm_id": "node/332792378",
+        "osm_place_type": "town",
+        "population_total": 15539,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332778771",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3438171,
+          32.1269871
+        ]
+      },
+      "properties": {
+        "settlement_name": "עקרבה",
+        "osm_name": "עקרבה",
+        "osm_id": "node/332778771",
+        "osm_place_type": "town",
+        "population_total": 17224,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/432037868",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2413057,
+          32.2013721
+        ]
+      },
+      "properties": {
+        "settlement_name": "ערק בורין",
+        "osm_name": "עיראק בורין",
+        "osm_id": "node/432037868",
+        "osm_place_type": "village",
+        "population_total": 1325,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334217329",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1901938,
+          32.2095467
+        ]
+      },
+      "properties": {
+        "settlement_name": "צרה",
+        "osm_name": "סרה",
+        "osm_id": "node/334217329",
+        "osm_place_type": "village",
+        "population_total": 5032,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332792657",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2877182,
+          32.1021463
+        ]
+      },
+      "properties": {
+        "settlement_name": "קבלאן",
+        "osm_name": "קבלאן",
+        "osm_id": "node/332792657",
+        "osm_place_type": "village",
+        "population_total": 14065,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/333125012",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1865373,
+          32.237798
+        ]
+      },
+      "properties": {
+        "settlement_name": "קוצין",
+        "osm_name": "קוסין",
+        "osm_id": "node/333125012",
+        "osm_place_type": "village",
+        "population_total": 927,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334182312",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3304412,
+          32.0842608
+        ]
+      },
+      "properties": {
+        "settlement_name": "קוצרה",
+        "osm_name": "קוסרא",
+        "osm_id": "node/334182312",
+        "osm_place_type": "village",
+        "population_total": 8624,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334183454",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2937056,
+          32.0707336
+        ]
+      },
+      "properties": {
+        "settlement_name": "קריות",
+        "osm_name": "קריות",
+        "osm_id": "node/334183454",
+        "osm_place_type": "village",
+        "population_total": 5127,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334200525",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2939653,
+          32.1901229
+        ]
+      },
+      "properties": {
+        "settlement_name": "רוג'יב",
+        "osm_name": "רוג'יב",
+        "osm_id": "node/334200525",
+        "osm_place_type": "village",
+        "population_total": 6119,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/293546203",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2568166,
+          32.2205323
+        ]
+      },
+      "properties": {
+        "settlement_name": "שכם",
+        "osm_name": "שכם",
+        "osm_id": "node/293546203",
+        "osm_place_type": "town",
+        "population_total": 291435,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334200011",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2864958,
+          32.2054798
+        ]
+      },
+      "properties": {
+        "settlement_name": "מ.פ בלאטה",
+        "osm_name": "מ.פ. בלטה",
+        "osm_id": "node/334200011",
+        "osm_place_type": "town",
+        "population_total": 11587,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/332779431",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.213003,
+          32.1990031
+        ]
+      },
+      "properties": {
+        "settlement_name": "תל",
+        "osm_name": "תל",
+        "osm_id": "node/332779431",
+        "osm_place_type": "village",
+        "population_total": 8565,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/334183194",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2915191,
+          32.0861697
+        ]
+      },
+      "properties": {
+        "settlement_name": "תלפית",
+        "osm_name": "תלפית",
+        "osm_id": "node/334183194",
+        "osm_place_type": "village",
+        "population_total": 5143,
+        "location_source": "OpenStreetMap",
+        "population_source": "Curated settlement database"
+      }
+    }
+  ]
+}
