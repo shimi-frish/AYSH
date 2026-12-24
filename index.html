@@ -61,6 +61,16 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 @media(max-width:760px){#map{height:68vh;min-height:470px}.profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid,.profile-records{grid-template-columns:1fr}.modalbox{padding:15px}.chart-box{height:250px}}
 @media(max-width:460px){.profile-kpi strong{font-size:17px}.modal{padding:6px}.modalbox{max-height:97vh}}
 
+
+.map-data-area{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.map-data-header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:11px;font-size:13px}
+.map-data-header strong{color:#183e5b}.map-data-header span{color:var(--muted);font-size:11px}
+.map-settlement-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:360px;overflow:auto;padding:2px}
+.map-settlement-item{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;color:var(--ink);min-width:0}
+.map-settlement-item:hover{background:#f1f7fb;border-color:#a9c5d8}
+.map-settlement-item .place-name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-settlement-item .place-pop{font-size:10px;color:var(--muted);white-space:nowrap}
+.map-settlement-error{padding:14px;border:1px solid #f0c4c0;background:#fff7f6;color:#a52b24;border-radius:9px;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -84,7 +94,7 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 <div class="kpis"><div class="card kpi"><div class="label">יישובים במאגר</div><strong id="count">—</strong><small>רשומות יישובים</small></div><div class="card kpi"><div class="label">אוכלוסייה מצטברת</div><strong id="population">—</strong><small>לפי הנתונים שהוזנו</small></div><div class="card kpi"><div class="label">רשומות מידע מפורט</div><strong id="detailCount">—</strong><small>נתונים לפי תחומים</small></div><div class="card kpi"><div class="label">מקורות מידע</div><strong id="sourceCount">—</strong><small>אסמכתאות מתועדות</small></div></div>
 <div class="grid2"><div class="panel"><h3 class="section-title">פיזור גאוגרפי</h3><div id="overviewMap" style="height:350px;border-radius:9px"></div></div><div class="panel"><h3 class="section-title">תחומי המידע במערכת</h3><div class="category-grid" style="grid-template-columns:1fr 1fr"><div class="category">♙<strong>דמוגרפיה</strong><p>אוכלוסייה ומאפיינים חברתיים</p></div><div class="category">↗<strong>כלכלה</strong><p>תעסוקה ופעילות כלכלית</p></div><div class="category">⌂<strong>תשתיות</strong><p>מים, חשמל, ביוב ותחבורה</p></div><div class="category">✚<strong>שירותים</strong><p>בריאות, חינוך ושירותים ציבוריים</p></div><div class="category">◇<strong>מורשת ומשאבים</strong><p>אתרים ומשאבי טבע</p></div><div class="category">▧<strong>מקורות</strong><p>תיעוד, אסמכתאות ואיכות נתונים</p></div></div></div></div>
 <div id="overviewMessage" class="empty" style="margin-top:15px"></div></section>
-<section class="page" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div id="mapStatus" class="map-note" aria-live="polite">טוען מפה…</div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
+<section class="page" id="page-map"><div class="pagehead"><div><h2>מפה אינטראקטיבית</h2><p>בחירת יישוב במפה לפתיחת כרטיס המידע שלו</p></div></div><div class="panel"><div class="toolbar"><input id="mapSearch" placeholder="סינון יישובים במפה"><span class="pill" id="mapCount">—</span></div><div id="map"></div><div id="mapStatus" class="map-note" aria-live="polite">טוען מפה…</div><div class="map-data-area"><div class="map-data-header"><strong id="mapDataSummary">טוען נתוני יישובים…</strong><span>בחר יישוב לפתיחת כרטיס המידע</span></div><div id="mapSettlementList" class="map-settlement-list"><div class="empty">טוען יישובים…</div></div></div><div class="map-note">מיקומים כלליים בלבד. © OpenStreetMap contributors.</div></div></section>
 <section class="page hidden" id="page-settlements"><div class="pagehead"><div><h2>מאגר היישובים</h2><p>חיפוש, סינון ועיון בפרטי היישובים</p></div></div><div class="panel"><div class="toolbar"><input id="settlementSearch" placeholder="חיפוש לפי שם יישוב"><select id="placeFilter"><option value="">כל סוגי היישובים</option></select></div><div class="table-wrap"><table><thead><tr><th>יישוב</th><th>אוכלוסייה</th><th>סוג מקום</th><th>קואורדינטות</th><th>רשומות מידע</th></tr></thead><tbody id="settlementRows"><tr><td colspan="5">טוען...</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="page-demography"><div class="pagehead"><div><h2>דמוגרפיה וחברה</h2><p>נתונים דמוגרפיים ומאפיינים חברתיים לפי יישוב</p></div></div><div class="panel"><div class="toolbar"><input id="demoSearch" placeholder="חיפוש יישוב"><select id="demoCategory"><option value="">כל תתי התחומים</option></select></div><div id="demoContent" class="empty">טוען נתונים...</div></div></section>
 <section class="page hidden" id="page-economy"><div class="pagehead"><div><h2>כלכלה ותעסוקה</h2><p>מאפייני פעילות כלכלית, תעסוקה ומקורות פרנסה</p></div></div><div class="panel"><div id="economyContent" class="empty">טוען נתונים...</div></div></section>
@@ -287,6 +297,12 @@ function setupMap(id){
  return m;
 }
 function renderCategory(containerId,category){const rows=details.filter(d=>category.includes(d.category));if(!rows.length){$(containerId).innerHTML='<div class="empty">אין כרגע נתונים בתחום זה במאגר.</div>';return}$(containerId).innerHTML=rows.map(d=>{const p=settlements.find(x=>x.id===d.settlement_id);return '<div class="field" style="margin-bottom:9px"><span>'+esc(p?.name||'יישוב לא מזוהה')+' · '+esc(labels[d.category]||d.category)+'</span><b>'+esc(d.title)+'</b>'+(d.category==='demography'?demographicHtml(d.content):'<div style="white-space:pre-wrap;margin-top:7px;font-size:13px">'+esc(d.content?.text||valueText(d.content))+'</div>')+'</div>'}).join('')}
+function renderMapSettlementList(rows){
+ const el=$('mapSettlementList');
+ if(!el)return;
+ if(!rows?.length){el.innerHTML='<div class="empty">לא נמצאו יישובים להצגה.</div>';return}
+ el.innerHTML=rows.map(p=>'<button type="button" class="map-settlement-item" data-map-settlement="'+esc(p.id)+'"><span class="place-name">'+esc(p.name)+'</span><span class="place-pop">'+(p.population_total==null?'אוכלוסייה לא צוינה':Number(p.population_total).toLocaleString('he-IL')+' תושבים')+'</span></button>').join('');
+}
 async function loadData(){
  const leafletReady=await ensureLeaflet();
  if(leafletReady){
@@ -304,17 +320,26 @@ async function loadData(){
    db.from('data_sources').select('*').order('created_at',{ascending:false})
   ]);
  }catch(err){
-  $('overviewMessage').textContent='שגיאה בטעינת נתוני המערכת: '+(err?.message||String(err));
+  const msg=err?.message||String(err);
+  $('overviewMessage').textContent='שגיאה בטעינת נתוני המערכת: '+msg;
+  if($('mapDataSummary'))$('mapDataSummary').textContent='טעינת הנתונים נכשלה';
+  if($('mapSettlementList'))$('mapSettlementList').innerHTML='<div class="map-settlement-error">לא ניתן לקבל את נתוני היישובים מהשרת: '+esc(msg)+'</div>';
   if($('mapStatus'))$('mapStatus').textContent='רכיב המפה אותחל, אך טעינת נתוני היישובים נכשלה.';
   return;
  }
  const [a,b,c]=results;
  if(a.error){
   $('overviewMessage').textContent='שגיאה בטעינת היישובים: '+a.error.message;
-  if($('mapStatus'))$('mapStatus').textContent='המפה אותחלה, אך נתוני היישובים לא נטענו: '+a.error.message;
+  if($('mapDataSummary'))$('mapDataSummary').textContent='לא נטענו יישובים';
+  if($('mapSettlementList'))$('mapSettlementList').innerHTML='<div class="map-settlement-error">שגיאה בשליפת היישובים: '+esc(a.error.message)+'</div>';
+  if($('mapStatus'))$('mapStatus').textContent='נתוני היישובים לא נטענו: '+a.error.message;
   return;
  }
  settlements=a.data||[];details=b.error?[]:(b.data||[]);sources=c.error?[]:(c.data||[]);
+ renderMapSettlementList(settlements);
+ const locatedCount=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
+ if($('mapDataSummary'))$('mapDataSummary').textContent='נטענו '+settlements.length.toLocaleString('he-IL')+' יישובים · '+locatedCount.toLocaleString('he-IL')+' עם מיקום · '+details.length.toLocaleString('he-IL')+' רשומות מידע'+(b.error?' · שגיאה בטעינת פרטי היישובים':'');
+ if(b.error&&$('overviewMessage'))$('overviewMessage').textContent='היישובים נטענו, אך פרטי המידע לא נטענו: '+b.error.message;
  $('count').textContent=settlements.length.toLocaleString('he-IL');$('population').textContent=settlements.reduce((s,p)=>s+Number(p.population_total||0),0).toLocaleString('he-IL');$('detailCount').textContent=details.length.toLocaleString('he-IL');$('sourceCount').textContent=sources.length.toLocaleString('he-IL');
  $('overviewMessage').textContent=details.length?'נטענו '+details.length+' רשומות מידע מפורט ו-'+sources.length+' מקורות. בחר יישוב כדי לעיין בכרטיס המלא.':'המאגר כולל כרגע '+settlements.length+' יישובים, אך אין עדיין רשומות במאגר המידע המפורט או במאגר המקורות. לכן חלק מהתחומים מוצגים כממשק מוכן ללא נתונים. אין כאן נתונים מומצאים.';
  const places=[...new Set(settlements.map(p=>p.osm_place_type).filter(Boolean))];$('placeFilter').innerHTML='<option value="">כל סוגי היישובים</option>'+places.map(x=>'<option>'+esc(x)+'</option>').join('');
@@ -336,9 +361,10 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('settlementSearch').addEventListener('input',()=>{const q=$('settlementSearch').value.trim().toLowerCase(),t=$('placeFilter').value;renderTable(settlements.filter(p=>p.name.toLowerCase().includes(q)&&(!t||p.osm_place_type===t)))});
 $('placeFilter').addEventListener('change',()=>$('settlementSearch').dispatchEvent(new Event('input')));
-$('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();const rows=settlements.filter(p=>p.name.toLowerCase().includes(q));const located=rows.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';if(map)mapMarkers(map,rows)});
+$('mapSearch').addEventListener('input',()=>{const q=$('mapSearch').value.trim().toLowerCase();const rows=settlements.filter(p=>String(p.name||'').toLowerCase().includes(q));const located=rows.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;$('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';renderMapSettlementList(rows);if(map)mapMarkers(map,rows)});
 $('demoSearch').addEventListener('input',()=>renderCategory('demoContent',['demography','population','clans']));
 $('demoCategory').addEventListener('change',()=>{const cat=$('demoCategory').value;renderCategory('demoContent',cat?[cat]:['demography','population','clans'])});
+$('mapSettlementList').addEventListener('click',e=>{const btn=e.target.closest('[data-map-settlement]');if(!btn)return;const p=settlements.find(x=>x.id===btn.dataset.mapSettlement);if(p)openDetail(p)});
 $('closeDetail').addEventListener('click',()=>{$('detailModal').classList.remove('open');destroyProfileCharts()});$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal')){$('detailModal').classList.remove('open');destroyProfileCharts()}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='בודק פרטי התחברות...';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').className='notice error';$('loginMessage').textContent='פרטי ההתחברות שגויים או שהחשבון אינו מורשה.'}else $('password').value=''});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin('התנתקת מהמערכת.')});
