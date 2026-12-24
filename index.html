@@ -71,7 +71,7 @@ input,select{border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:
 .map-settlement-item .place-name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .map-settlement-item .place-pop{font-size:10px;color:var(--muted);white-space:nowrap}
 .map-settlement-error{padding:14px;border:1px solid #f0c4c0;background:#fff7f6;color:#a52b24;border-radius:9px;font-size:13px;line-height:1.6}
-</style>
+.settlement-map-pin-wrap{background:transparent!important;border:0!important}.settlement-map-pin{display:block;width:16px;height:16px;border-radius:50%;background:#075985;border:3px solid #fff;box-shadow:0 1px 7px rgba(0,0,0,.75);box-sizing:border-box}.settlement-map-pin-wrap:after{content:"";position:absolute;left:7px;top:14px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #075985;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}</style>
 </head>
 <body>
 <header><div class="brand"><div class="mark">A</div><div><h1>AYSH | מערכת מידע גאוגרפית</h1><div class="sub">מאגר יישובים · נתונים רב־תחומיים · ניתוח מרחבי</div></div></div><div class="top-actions hidden" id="userBar"><span id="userEmail"></span><span id="userRole"></span><button id="logoutBtn">התנתקות</button></div></header>
@@ -249,29 +249,28 @@ function renderTable(rows){$('settlementRows').innerHTML=rows.length?rows.map(p=
 const MAP_DEFAULT_CENTER=[32.1,35.25],MAP_DEFAULT_ZOOM=10;
 function mapMarkers(target,rows){
  if(!target||!window.L)return 0;
- if(!target._loaded)target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- if(target._settlementLayer){target.removeLayer(target._settlementLayer);target._settlementLayer=null}
- const group=L.featureGroup();
- target._settlementLayer=group;
- const bounds=[];
- let count=0;
- (rows||[]).forEach(p=>{
+ const valid=(rows||[]).filter(p=>{
   const lat=Number(p.latitude),lng=Number(p.longitude);
-  if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
-  const marker=L.circleMarker([lat,lng],{
-   radius:10,color:'#ffffff',weight:2.5,opacity:1,
-   fillColor:'#075985',fillOpacity:1,interactive:true
-  }).addTo(group);
-  marker.bindTooltip(esc(p.name),{direction:'top',offset:[0,-8],opacity:1});
+  return p.latitude!==null&&p.latitude!==undefined&&p.longitude!==null&&p.longitude!==undefined&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+ });
+ if(target._settlementLayer){target.removeLayer(target._settlementLayer);target._settlementLayer=null}
+ const group=L.layerGroup();
+ const bounds=[];
+ valid.forEach(p=>{
+  const lat=Number(p.latitude),lng=Number(p.longitude);
+  const icon=L.divIcon({className:'settlement-map-pin-wrap',html:'<span class="settlement-map-pin"></span>',iconSize:[22,22],iconAnchor:[11,11]});
+  const marker=L.marker([lat,lng],{icon,keyboard:true,title:p.name,alt:p.name,zIndexOffset:1000});
+  marker.bindTooltip(esc(p.name),{direction:'top',offset:[0,-10],opacity:1});
   marker.bindPopup('<strong>'+esc(p.name)+'</strong><br>אוכלוסייה: '+(p.population_total==null?'לא צוינה':Number(p.population_total).toLocaleString('he-IL')));
   marker.on('click',()=>openDetail(p));
-  bounds.push([lat,lng]);count++;
+  marker.addTo(group);bounds.push([lat,lng]);
  });
  group.addTo(target);
- if(bounds.length===1)target.setView(bounds[0],13);
- else if(bounds.length>1)target.fitBounds(L.latLngBounds(bounds),{padding:[36,36],maxZoom:13});
+ target._settlementLayer=group;
+ if(bounds.length)target.fitBounds(L.latLngBounds(bounds),{padding:[45,45],maxZoom:12});
  else target.setView(MAP_DEFAULT_CENTER,MAP_DEFAULT_ZOOM);
- return count;
+ target.invalidateSize({pan:false});
+ return valid.length;
 }
 function setupMap(id){
  const el=$(id);
@@ -358,6 +357,7 @@ async function loadData(){
  }
  settlements=a.data||[];details=b.error?[]:(b.data||[]);sources=c.error?[]:(c.data||[]);
  renderMapSettlementList(settlements);
+ if(map){requestAnimationFrame(()=>{map.invalidateSize({pan:false});const n=mapMarkers(map,settlements);if($('mapStatus'))$('mapStatus').textContent='שכבה גיאוגרפית: '+n+' יישובים הוצגו על המפה.';});}
  const locatedCount=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
  if($('mapDataSummary'))$('mapDataSummary').textContent='נטענו '+settlements.length.toLocaleString('he-IL')+' יישובים · '+locatedCount.toLocaleString('he-IL')+' עם מיקום · '+details.length.toLocaleString('he-IL')+' רשומות מידע'+(b.error?' · שגיאה בטעינת פרטי היישובים':'');
  if(b.error&&$('overviewMessage'))$('overviewMessage').textContent='היישובים נטענו, אך פרטי המידע לא נטענו: '+b.error.message;
@@ -370,13 +370,7 @@ async function loadData(){
  renderCategory('demoContent',['demography','population','clans']);renderCategory('economyContent',['economy','employment']);renderCategory('infraContent',['infrastructure','services','health','education']);renderCategory('heritageContent',['heritage','resources','other']);
  const located=settlements.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).length;
  $('mapCount').textContent=located.toLocaleString('he-IL')+' יישובים עם מיקום';
- if(map){
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   map.invalidateSize({pan:false});
-   const markerCount=mapMarkers(map,settlements);
-   if($('mapStatus'))$('mapStatus').textContent='הוצגו '+markerCount.toLocaleString('he-IL')+' סמני יישובים על המפה.'+(map._baseLoaded&&!map._baseLoaded()?' שכבת הרקע עדיין אינה זמינה.':'');
-  }));
- }
+
 }
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='map'){if(!map)ensureLeaflet().then(ok=>{if(ok){map=setupMap('map');requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}});else requestAnimationFrame(()=>{if(map){map.invalidateSize({pan:false});mapMarkers(map,settlements)}})}}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
